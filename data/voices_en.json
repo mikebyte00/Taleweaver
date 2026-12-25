@@ -1,5 +1,5 @@
 {
- "note": "Voices of a table that plays in English (data/config.json \"language\": \"en\"). ElevenLabs: premade voices every account has. Edge: free English neural voices.",
+ "note": "Voices of a table that plays in English (data/config.json \"language\": \"en\"). ElevenLabs: premade voices every account has. Edge: free English neural voices. Kokoro: free, spoken on this machine (runtime/kokoro/).",
  "engine": "eleven",
  "edge": {
   "speakers": {
@@ -29,6 +29,40 @@
    {"name": "Molly", "voice": "en-NZ-MollyNeural", "rate": "-8%", "pitch": "-8Hz", "genre": "woman", "age": "old", "ton": "dry, knowing"},
    {"name": "Maisie", "voice": "en-GB-MaisieNeural", "rate": "+0%", "pitch": "+0Hz", "genre": "girl", "age": "child", "ton": "a little girl", "sur_demande": true},
    {"name": "Ana", "voice": "en-US-AnaNeural", "rate": "+0%", "pitch": "+0Hz", "genre": "girl", "age": "child", "ton": "a small child", "sur_demande": true}
+  ]
+ },
+ "kokoro": {
+  "speakers": {
+   "MJ": {"name": "George", "voice": "bm_george", "rate": "-5%", "genre": "man", "age": "adult", "ton": "British, warm storyteller"},
+   "Maëlle": {"name": "Emma", "voice": "bf_emma", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "British, calm, assured"},
+   "Corentin": {"name": "Puck", "voice": "am_puck", "rate": "+6%", "genre": "man", "age": "young", "ton": "nervous, quick"},
+   "Ysolde": {"name": "Isabella", "voice": "bf_isabella", "rate": "-8%", "genre": "woman", "age": "adult", "ton": "British, soft, low"},
+   "Gwenaël": {"name": "Lewis", "voice": "bm_lewis", "rate": "-12%", "genre": "man", "age": "old", "ton": "British, deep, haunted"},
+   "Le Gardien": {"name": "Onyx", "voice": "am_onyx", "rate": "-15%", "genre": "man", "age": "old", "ton": "very deep, solemn"}
+  },
+  "pool": [
+   {"name": "Fable", "voice": "bm_fable", "rate": "+0%", "genre": "man", "age": "adult", "ton": "British, lively talker"},
+   {"name": "Daniel", "voice": "bm_daniel", "rate": "+0%", "genre": "man", "age": "adult", "ton": "British, steady, formal"},
+   {"name": "Michael", "voice": "am_michael", "rate": "+0%", "genre": "man", "age": "adult", "ton": "warm, steady"},
+   {"name": "Fenrir", "voice": "am_fenrir", "rate": "+0%", "genre": "man", "age": "adult", "ton": "strong, commanding"},
+   {"name": "Eric", "voice": "am_eric", "rate": "+0%", "genre": "man", "age": "adult", "ton": "dry, matter-of-fact"},
+   {"name": "Adam", "voice": "am_adam", "rate": "+0%", "genre": "man", "age": "adult", "ton": "firm, plain-spoken"},
+   {"name": "Echo", "voice": "am_echo", "rate": "+0%", "genre": "man", "age": "young", "ton": "calm, even"},
+   {"name": "Liam", "voice": "am_liam", "rate": "+0%", "genre": "man", "age": "young", "ton": "eager, quick"},
+   {"name": "Santa", "voice": "am_santa", "rate": "-5%", "genre": "man", "age": "old", "ton": "gravelly, slow"},
+   {"name": "Alice", "voice": "bf_alice", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "British, clear, cool"},
+   {"name": "Lily", "voice": "bf_lily", "rate": "+0%", "genre": "woman", "age": "young", "ton": "British, gentle"},
+   {"name": "Heart", "voice": "af_heart", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "kind, warm"},
+   {"name": "Bella", "voice": "af_bella", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "bright, passionate"},
+   {"name": "Nicole", "voice": "af_nicole", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "hushed, secretive, near a whisper"},
+   {"name": "Aoede", "voice": "af_aoede", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "melodious, poised"},
+   {"name": "Kore", "voice": "af_kore", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "confident, crisp"},
+   {"name": "Sarah", "voice": "af_sarah", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "composed, reassuring"},
+   {"name": "Alloy", "voice": "af_alloy", "rate": "+0%", "genre": "woman", "age": "adult", "ton": "neutral, practical"},
+   {"name": "Nova", "voice": "af_nova", "rate": "+0%", "genre": "woman", "age": "young", "ton": "brisk, no-nonsense"},
+   {"name": "Jessica", "voice": "af_jessica", "rate": "+0%", "genre": "woman", "age": "young", "ton": "playful, chatty"},
+   {"name": "River", "voice": "af_river", "rate": "+0%", "genre": "woman", "age": "young", "ton": "relaxed, easygoing"},
+   {"name": "Sky", "voice": "af_sky", "rate": "+0%", "genre": "woman", "age": "young", "ton": "light, airy"}
   ]
  },
  "eleven": {

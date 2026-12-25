@@ -35,7 +35,7 @@ const voices = {
     const d = this.data, edit = d.edit;
     $("#voices-readonly").hidden = edit;
     const engine = el("fieldset", { className: "vengine" }, el("legend", { textContent: L10N.t("voices.engine") }),
-      ...[["edge", L10N.t("voices.edge"), L10N.t("voices.edge_hint")], ["eleven", L10N.t("voices.eleven"), d.eleven_key ? L10N.t("voices.eleven_hint") : L10N.t("voices.eleven_no_key")]]
+      ...[["edge", L10N.t("voices.edge"), L10N.t("voices.edge_hint")], ...(d.kokoro ? [["kokoro", L10N.t("voices.kokoro"), L10N.t("voices.kokoro_hint")]] : []), ["eleven", L10N.t("voices.eleven"), d.eleven_key ? L10N.t("voices.eleven_hint") : L10N.t("voices.eleven_no_key")]]
         .map(([id, name, hint]) => {
           const box = el("input", { type: "radio", name: "vengine", value: id, checked: d.engine === id, disabled: !edit || (id === "eleven" && !d.eleven_key) });
           box.onchange = () => this.change({ engine: id });

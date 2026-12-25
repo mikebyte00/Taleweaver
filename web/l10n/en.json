@@ -1197,6 +1197,8 @@
  "voices.engine": "Voice engine",
  "voices.edge": "Edge (free)",
  "voices.edge_hint": "Microsoft voices, no key or account needed. Decent, a little flat.",
+ "voices.kokoro": "Kokoro (free, on this computer)",
+ "voices.kokoro_hint": "Natural English voices made on the table's own computer. Edge takes over if a line fails.",
  "voices.eleven": "ElevenLabs",
  "voices.eleven_hint": "Livelier voices, paid by use (your key).",
  "voices.eleven_no_key": "Add ELEVENLABS_API_KEY to the table's .credentials file to choose it.",
