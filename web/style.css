@@ -198,7 +198,7 @@ body.projector #voice.top { bottom: auto; top: 14vh; }
 @keyframes dots { from { width: 0; } to { width: 1.2em; } }
 #voice:not([hidden]) ~ #thinking { display: none; }
 
-#sheet { position: fixed; left: 12px; bottom: 12px; width: 292px; max-height: calc(100vh - 78px); overflow-y: auto; background: var(--glass); border-radius: 14px; padding: 14px 16px 10px;
+#sheet { position: fixed; left: 12px; bottom: 12px; width: 292px; max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); overflow-y: auto; background: var(--glass); border-radius: 14px; padding: 14px 16px 10px;
   backdrop-filter: blur(6px); border-left: 4px solid var(--kelp); }
 #sheet header { display: flex; gap: 12px; align-items: center; }
 #sheet header img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; }
@@ -234,7 +234,7 @@ body.projector #voice.top { bottom: auto; top: 14vh; }
 #who button[aria-checked="true"] { background: var(--kelp); color: #06201d; font-weight: 800; }
 .talk-row { display: flex; gap: 10px; align-items: center; width: 100%; justify-content: center; }
 #mic { height: 58px; padding: 0 26px 0 20px; border-radius: 99px; background: var(--bone); color: #17242a; font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 12px;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, .6); touch-action: none; user-select: none; white-space: nowrap; }
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .6); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; white-space: nowrap; }
 #mic:hover:not(:disabled) { background: #fff; }
 #mic i { width: 14px; height: 14px; border-radius: 50%; background: var(--rust); flex: none; }
 #mic.rec, #mic.rec:hover:not(:disabled) { background: var(--rust); color: #fff; }      /* held with a mouse, it is hovered too: still red */
@@ -1515,7 +1515,7 @@ body.figs #tokens .token:hover .name, body.figs #tokens .token:focus-visible .na
 #sheet .act:hover:not(:disabled), #sheet .act:focus-visible { background: rgba(242, 181, 68, .09); }
 
 /* ---- the play sheet hangs from the top: it grows downwards, its head never moves when a pane or a section changes ---- */
-@media (min-width: 1101px) { #sheet { top: 66px; bottom: auto; max-height: calc(100vh - 78px); } }
+@media (min-width: 1101px) { #sheet { top: 66px; bottom: auto; max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); } }          /* dvh: on a tablet, 100vh runs under the browser's own bars and hid the end of the sheet */
 /* the room of the scroll bar is always kept, so the sheet has one width whether its pane scrolls or not; the bar itself is thin and quiet */
 #sheet { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(214, 228, 232, .28) transparent; }
 
