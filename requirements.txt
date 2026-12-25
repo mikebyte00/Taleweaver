@@ -13,6 +13,8 @@ qrcode>=7.4
 edge-tts>=7.0
 # Speech recognition on the machine (Whisper): the players speak instead of typing. Fast with an NVIDIA GPU.
 faster-whisper>=1.0
+# Reads the recordings for faster-whisper, whose 1.2.1 calls av.open(metadata_errors=...), gone from recent versions of PyAV.
+av<17
 # The game master through the Anthropic API (pay-per-use), when "moteur" is "anthropic-api" in data/config.json.
 anthropic>=0.40
 # Lets the server receive the players' voice recordings (file upload) for Whisper.
