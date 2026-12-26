@@ -1296,11 +1296,11 @@
      ],
      [
       "Arme de souffle",
-      "15 m de cône ou 30 m de ligne, 1d10 dégâts du type de ton ascendance, plus un dégât par tranche de 5 niveaux"
+      "4,5 m de cône ou 9 m de ligne, 1d10 dégâts du type de ton ascendance, plus 1d10 aux niveaux 5, 11 et 17"
      ],
      [
       "Vision dans le noir",
-      "60 m"
+      "18 m"
      ],
      [
       "Vol draconique",
@@ -1316,11 +1316,11 @@
     "traits": [
      [
       "Vision dans le noir",
-      "60 m"
+      "18 m"
      ],
      [
       "Lignage elfique",
-      "drow gagnent 60 m de vision nocturne supplémentaire ; elfe de haut lignage connaît Prestidigitation ; elfe sylvain va à 10,5 m et connaît Rituel de druide"
+      "drow gagnent 18 m de vision nocturne supplémentaire ; elfe de haut lignage connaît Prestidigitation ; elfe sylvain va à 10,5 m et connaît Rituel de druide"
      ],
      [
       "Ancrage féerique",
@@ -1344,7 +1344,7 @@
     "traits": [
      [
       "Vision dans le noir",
-      "60 m"
+      "18 m"
      ],
      [
       "Astuce gnomique",
@@ -1472,7 +1472,7 @@
     "traits": [
      [
       "Vision dans le noir",
-      "60 m"
+      "18 m"
      ],
      [
       "Héritage infernal",

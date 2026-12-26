@@ -3025,15 +3025,15 @@ async function openOriginPick(kind) {          // kind: "espece" or "historique"
       const b = el("button", { type: "button", className: "lane" + (now === fold(o.nom) ? " mine" : ""), ariaPressed: String(now === fold(o.nom)) },
         el("h4", { textContent: rn(o.nom) }),
         ...(!d ? [el("p", { className: "muted", textContent: t("levelup.book_detail") })] : kind === "espece" ? [
-          ...(d.resume ? [el("p", { className: "muted", textContent: d.resume })] : []),
-          el("p", { className: "small", textContent: [d.taille, d.vitesse && t("editor.speed_of", { speed: d.vitesse })].filter(Boolean).join(", ") }),
-          ...(d.traits || []).flatMap(([n, e]) => p(n, e))] : [
-          ...(d.resume ? [el("p", { className: "muted", textContent: d.resume })] : []),
-          ...p(t("editor.bg_abilities"), (d.caracteristiques || []).join(", ")),
-          ...p(t("editor.bg_feat", { feat: d.don || "" }), d.don_effet),
-          ...p(t("editor.bg_skills"), (d.competences || []).join(", ")),
-          ...p(t("editor.bg_tool"), d.outil),
-          ...p(t("editor.bg_gear"), d.equipement)]));
+          ...(d.resume ? [el("p", { className: "muted", textContent: rn(d.resume) })] : []),
+          el("p", { className: "small", textContent: [rn(d.taille), d.vitesse && t("editor.speed_of", { speed: L10N.len(parseFloat(String(d.vitesse).replace(",", "."))) })].filter(Boolean).join(", ") }),
+          ...(d.traits || []).flatMap(([n, e]) => p(rn(n), rn(e)))] : [
+          ...(d.resume ? [el("p", { className: "muted", textContent: rn(d.resume) })] : []),
+          ...p(t("editor.bg_abilities"), (d.caracteristiques || []).map(x => rn(x)).join(", ")),
+          ...p(t("editor.bg_feat", { feat: rn(d.don || "") }), rn(d.don_effet)),
+          ...p(t("editor.bg_skills"), (d.competences || []).map(x => rn(x)).join(", ")),
+          ...p(t("editor.bg_tool"), rn(d.outil)),
+          ...p(t("editor.bg_gear"), rn(d.equipement))]));
       b.onclick = () => { f.elements[kind].value = rn(o.nom); f.elements[kind].dispatchEvent(new Event("input", { bubbles: true })); f.elements[kind].dispatchEvent(new Event("change", { bubbles: true })); box.close(); };
       return b;
     })));

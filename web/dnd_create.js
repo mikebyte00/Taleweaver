@@ -23,6 +23,8 @@ const dndCreate = (() => {
     b.onclick = fn;
     return b;
   };
+  const rnAll = list => (list || []).map(x => rn(x)).join(", ");
+  const langName = l => rn(`${l} (langue)`).replace(" (langue)", "");          // « Nain » the language is Dwarvish, the species Dwarf
   const badge = on => on ? [el("small", { className: "pf2-advised", textContent: t("pf2.advised") })] : [];
 
   async function open() {
@@ -94,7 +96,7 @@ const dndCreate = (() => {
     function primary() { return cls().caracteristique_principale || []; }
     /* « Choose for me »: what a sensible player of this class would take, step by step */
     function choose(s) {
-      if (s === 0 && !pick.espece) pick.espece = species.find(x => x.nom === t("page.index.humain")) || species[0];
+      if (s === 0 && !pick.espece) pick.espece = species.find(x => x.nom === "Humain") || species[0];
       if (s === 0) for (const c of speciesChoices()) if (!pick.especeChoix[c.id] && speciesOptions(c).length) pick.especeChoix[c.id] = c.conseil?.[0] || speciesOptions(c)[0];
       if (s === 1 && !pick.classe) pick.classe = classes.find(c => c.nom === "Guerrier") || classes[0];
       if (s === 2 && !pick.historique) pick.historique = advisedBackgrounds()[0] || backgrounds[0];
@@ -169,33 +171,33 @@ const dndCreate = (() => {
       const s = pick.step;
       if (s === 0) {
         const choices = speciesChoices().filter(c => speciesOptions(c).length);
-        return [guide(s), ...choices.map(c => el("div", { className: "pf2-boosts" }, el("b", { textContent: c.nom + t("pf2.colon") }),
-          ...speciesOptions(c).map(name => chip(name, pick.especeChoix[c.id] === name, () => { pick.especeChoix[c.id] = name; draw(); }, false, c.details?.[name] || "")))),
-          ...species.filter(x => !S[x.nom]?.a_verifier).map(x => { const o = og.especes?.[x.nom] || {}; return card(rn(x.nom), [o.resume, o.taille && `${o.taille}, ${o.vitesse || ""}`].filter(Boolean).join(" "), pick.espece === x,
+        return [guide(s), ...choices.map(c => el("div", { className: "pf2-boosts" }, el("b", { textContent: rn(c.nom) + t("pf2.colon") }),
+          ...speciesOptions(c).map(name => chip(rn(name), pick.especeChoix[c.id] === name, () => { pick.especeChoix[c.id] = name; draw(); }, false, rn(c.details?.[name] || ""))))),
+          ...species.filter(x => !S[x.nom]?.a_verifier).map(x => { const o = og.especes?.[x.nom] || {}; return card(rn(x.nom), [rn(o.resume), o.taille && `${rn(o.taille)}, ${L10N.len(S[x.nom]?.vitesse || 9)}`].filter(Boolean).join(" "), pick.espece === x,
             () => { pick.espece = x; pick.especeChoix = {}; pick.competences = []; draw(); }); })];
       }
       if (s === 1) return [guide(s), ...classes.map(c => {
-        const d = C[c.nom], l1 = (classLevels[c.nom]?.[1]?.capacites || []).join(", ");
-        return card(rn(c.nom), t("create.class_line", { die: c.de_vie, saves: c.sauvegardes.join(", "), main: (d.caracteristique_principale || []).join(" ou "), features: l1 }), pick.classe === c,
+        const d = C[c.nom], l1 = (classLevels[c.nom]?.[1]?.capacites || []).map(x => rn(x)).join(", ");
+        return card(rn(c.nom), t("create.class_line", { die: c.de_vie, saves: rnAll(c.sauvegardes), main: (d.caracteristique_principale || []).map(x => rn(x)).join(L10N.lang === "fr" ? " ou " : " or "), features: l1 }), pick.classe === c,
           () => { pick.classe = c; pick.choix = {}; pick.competences = []; pick.mineurs = []; pick.sorts = []; pick.equipClasse = null; draw(); });
       })];
       if (s === 2) {
         const tip = advisedBackgrounds();
         const own = card(t("create.own_background"), t("create.own_background_line"), !!pick.historique?.custom,
           () => { pick.historique = pick.perso; pick.bonus = { mode: "2-1", plus2: null, plus1: null }; pick.competences = []; pick.donChoix = {}; draw(); });
-        return [guide(s), own, ...(pick.historique?.custom ? customForm() : []), ...backgrounds.map(b => card(rn(b.nom), t("create.background_line", { abilities: (b.caracteristiques || []).join(", "), feat: b.don || "", skills: (b.competences || []).join(", "), tool: b.outil || "", text: b.resume || "" }),
+        return [guide(s), own, ...(pick.historique?.custom ? customForm() : []), ...backgrounds.map(b => card(rn(b.nom), t("create.background_line", { abilities: rnAll(b.caracteristiques), feat: rn(b.don || ""), skills: rnAll(b.competences), tool: rn(b.outil || ""), text: rn(b.resume || "") }),
           pick.historique === b, () => { pick.historique = b; pick.bonus = { mode: "2-1", plus2: null, plus1: null }; pick.competences = []; pick.donChoix = {}; draw(); }, badge(tip.includes(b))))];
       }
       if (s === 3) return [guide(s), ...abilitiesStep()];
       if (s === 4) {
         const have = given(), list = classSkillList(), mine = pick.competences, need = skillNeed();
         const classPicked = mine.filter(x => list.includes(x)).length;
-        return [guide(s), el("p", { className: "small", textContent: t("create.skills_given", { list: have.join(", ") || "—" }) }),
+        return [guide(s), el("p", { className: "small", textContent: t("create.skills_given", { list: rnAll(have) || "—" }) }),
           el("p", { className: "small", textContent: t("create.skills_need", { n: need, klass: classSkillCount(), cls: rn(pick.classe?.nom || "") }) }),
           el("div", { className: "pf2-skills-pick" }, ...SKILLS.filter(x => !have.includes(x)).map(x => {
             const fromClass = list.includes(x), other = need - classSkillCount(), on = mine.includes(x);
             const allowed = on || (mine.length < need && (fromClass ? true : mine.length - Math.min(classPicked, classSkillCount()) < other) && (fromClass || other > 0) && (fromClass || speciesSkillOptions().includes(x) || skilledFeats() > 0));
-            return chip(x + (fromClass ? "" : " ·"), on, () => { pick.competences = on ? mine.filter(y => y !== x) : [...mine, x]; draw(); }, !allowed, fromClass ? t("create.from_class") : t("create.from_other"));
+            return chip(rn(x) + (fromClass ? "" : " ·"), on, () => { pick.competences = on ? mine.filter(y => y !== x) : [...mine, x]; draw(); }, !allowed, fromClass ? t("create.from_class") : t("create.from_other"));
           })),
           el("p", { className: "muted small", textContent: t("create.skills_count", { have: mine.length, need }) })];
       }
@@ -204,42 +206,42 @@ const dndCreate = (() => {
         const out = [guide(s)];
         for (const c of levelChoices()) {
           const opts = optionsOf(c), chosen = pick.choix[c.id] || [];
-          out.push(el("p", { className: "small" }, el("b", { textContent: `${c.nom} (${chosen.length}/${c.nombre || 1})` })),
-            el("div", { className: "pf2-skills-pick" }, ...opts.map(o => chip(o, chosen.includes(o), () => {
+          out.push(el("p", { className: "small" }, el("b", { textContent: `${rn(c.nom)} (${chosen.length}/${c.nombre || 1})` })),
+            el("div", { className: "pf2-skills-pick" }, ...opts.map(o => chip(c.options === "langues" ? langName(o) : rn(o), chosen.includes(o), () => {
               pick.choix[c.id] = chosen.includes(o) ? chosen.filter(x => x !== o) : (c.nombre || 1) === 1 ? [o] : [...chosen, o]; draw();
             }, chosen.length >= (c.nombre || 1)))));
         }
         if (sp().choix?.some(c => c.id === "don_origine")) {
           const feats = sp().choix.find(c => c.id === "don_origine").options.filter(featOk);
           out.push(el("p", { className: "small" }, el("b", { textContent: t("create.species_origin_feat") })),
-            el("div", { className: "pf2-skills-pick" }, ...feats.map(f => chip(f, pick.especeChoix.don_origine === f, () => { pick.especeChoix.don_origine = f; pick.competences = []; draw(); }))));
+            el("div", { className: "pf2-skills-pick" }, ...feats.map(f => chip(rn(f), pick.especeChoix.don_origine === f, () => { pick.especeChoix.don_origine = f; pick.competences = []; draw(); }))));
         }
         if (out.length === 1) out.push(el("p", { className: "small", textContent: t("create.no_choice") }));
         return out;
       }
       if (s === 6) {
-        const eq = cls().equipement || {}, line = o => [...(o.objets || []), o.po ? `${o.po} po` : ""].filter(Boolean).join(", ");
+        const eq = cls().equipement || {}, line = o => [...(o.objets || []).map(x => rn(x)), o.po ? `${o.po} ${t("sheet.coin_gp")}` : ""].filter(Boolean).join(", ");
         return [guide(s), el("p", { className: "small" }, el("b", { textContent: t("create.class_kit", { cls: rn(pick.classe?.nom || "") }) })),
           ...Object.entries(eq).map(([k, o]) => card(t("create.option", { k }), line(o), pick.equipClasse === k, () => { pick.equipClasse = k; draw(); })),
           el("p", { className: "small" }, el("b", { textContent: t("create.background_kit", { bg: rn(pick.historique?.nom || "") }) })),
-          ...(pick.historique?.custom ? [el("p", { className: "small", textContent: t("create.own_gear") })] : [card(t("create.option", { k: "A" }), String(pick.historique?.equipement || "").replace(/^Au choix\s*:\s*/i, "").split(/ ; ou /)[0] || "", pick.equipHisto === "A", () => { pick.equipHisto = "A"; draw(); }),
+          ...(pick.historique?.custom ? [el("p", { className: "small", textContent: t("create.own_gear") })] : [card(t("create.option", { k: "A" }), rn(String(pick.historique?.equipement || "")).replace(/^(Au choix\s*:|Choose)\s*/i, "").split(/ ; ou |; or /)[0] || "", pick.equipHisto === "A", () => { pick.equipHisto = "A"; draw(); }),
           card(t("create.option", { k: "B" }), t("create.fifty_gold"), pick.equipHisto === "B", () => { pick.equipHisto = "B"; draw(); })])];
       }
       if (s === 7) {
         const n = castingCounts(), k = pick.classe?.nom, out = [guide(s)];
-        const list = (arr, level, max, key) => el("div", { className: "pf2-skills-pick" }, ...spellList(k, level).map(x => chip(x.nom, arr.includes(x.nom), () => {
-          pick[key] = arr.includes(x.nom) ? arr.filter(y => y !== x.nom) : [...arr, x.nom]; draw(); }, arr.length >= max, x.effet || x.detail || "")));
+        const list = (arr, level, max, key) => el("div", { className: "pf2-skills-pick" }, ...spellList(k, level).map(x => chip(rn(x.nom), arr.includes(x.nom), () => {
+          pick[key] = arr.includes(x.nom) ? arr.filter(y => y !== x.nom) : [...arr, x.nom]; draw(); }, arr.length >= max, L10N.rspell(x.nom)?.effect || rn(x.effet || x.detail || ""))));
         if (n.mineurs) out.push(el("b", { textContent: t("create.cantrips", { have: pick.mineurs.length, n: n.mineurs }) }), list(pick.mineurs, 0, n.mineurs, "mineurs"));
         if (n.prepares && spellbook()) {
           const book = pick.choix.grimoire || [];
           out.push(el("b", { textContent: t("create.prepared_from_book", { have: pick.sorts.length, n: n.prepares }) }),
-            el("div", { className: "pf2-skills-pick" }, ...book.map(nm => chip(nm, pick.sorts.includes(nm), () => { pick.sorts = pick.sorts.includes(nm) ? pick.sorts.filter(y => y !== nm) : [...pick.sorts, nm]; draw(); }, pick.sorts.length >= n.prepares))));
+            el("div", { className: "pf2-skills-pick" }, ...book.map(nm => chip(rn(nm), pick.sorts.includes(nm), () => { pick.sorts = pick.sorts.includes(nm) ? pick.sorts.filter(y => y !== nm) : [...pick.sorts, nm]; draw(); }, pick.sorts.length >= n.prepares))));
         } else if (n.prepares) out.push(el("b", { textContent: t("create.prepared", { have: pick.sorts.length, n: n.prepares }) }), list(pick.sorts, 1, n.prepares, "sorts"));
         for (const l of magicInitiate()) {
           const mi = pick.donChoix.mi_mineurs || [];
           out.push(el("b", { textContent: t("create.initiate", { list: rn(l) }) }),
-            el("div", { className: "pf2-skills-pick" }, ...spellList(l, 0).map(x => chip(x.nom, mi.includes(x.nom), () => { pick.donChoix.mi_mineurs = mi.includes(x.nom) ? mi.filter(y => y !== x.nom) : [...mi, x.nom]; draw(); }, mi.length >= 2))),
-            el("div", { className: "pf2-skills-pick" }, ...spellList(l, 1).map(x => chip(x.nom, pick.donChoix.mi_sort === x.nom, () => { pick.donChoix.mi_sort = x.nom; draw(); }))));
+            el("div", { className: "pf2-skills-pick" }, ...spellList(l, 0).map(x => chip(rn(x.nom), mi.includes(x.nom), () => { pick.donChoix.mi_mineurs = mi.includes(x.nom) ? mi.filter(y => y !== x.nom) : [...mi, x.nom]; draw(); }, mi.length >= 2))),
+            el("div", { className: "pf2-skills-pick" }, ...spellList(l, 1).map(x => chip(rn(x.nom), pick.donChoix.mi_sort === x.nom, () => { pick.donChoix.mi_sort = x.nom; draw(); }))));
         }
         if (out.length === 1) out.push(el("p", { className: "small", textContent: t("create.no_spells") }));
         return out;
@@ -248,7 +250,7 @@ const dndCreate = (() => {
       input.oninput = () => { pick.nom = input.value; foot(); };
       const f = final();
       return [guide(s), input, el("p", { className: "small", textContent: t("create.summary", { species: rn(pick.espece?.nom || ""), klass: rn(pick.classe?.nom || ""), bg: rn(pick.historique?.nom || ""),
-        abilities: ABIL.map(k => `${k} ${f[k]}`).join(", "), skills: [...given(), ...pick.competences].join(", ") }) })];
+        abilities: ABIL.map(k => `${rn(k)} ${f[k]}`).join(", "), skills: rnAll([...given(), ...pick.competences]) }) })];
     }
     function customForm() {
       const b = pick.perso, out = [];
@@ -272,13 +274,13 @@ const dndCreate = (() => {
       };
       const name = el("input", { value: b.nom, maxLength: 40, placeholder: t("create.own_name") }); name.oninput = () => { b.nom = name.value; foot(); };
       const sum = el("input", { value: b.resume, maxLength: 200, placeholder: t("create.own_summary") }); sum.oninput = () => { b.resume = sum.value; };
-      const pickN = (label, list, arr, n, show = x => x) => [el("p", { className: "small" }, el("b", { textContent: `${label} (${arr.length}/${n})` })),
+      const pickN = (label, list, arr, n, show = x => rn(x)) => [el("p", { className: "small" }, el("b", { textContent: `${label} (${arr.length}/${n})` })),
         el("div", { className: "pf2-skills-pick" }, ...list.map(x => chip(show(x), arr.includes(x), () => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); else if (n === 1) arr.splice(0, arr.length, x); else arr.push(x); pick.bonus = { mode: "2-1", plus2: null, plus1: null }; pick.competences = []; draw(); }, n > 1 && arr.length >= n)))];
       const one = (label, list, key) => [el("p", { className: "small" }, el("b", { textContent: label })),
-        el("div", { className: "pf2-skills-pick" }, ...list.map(x => chip(x, b[key] === x, () => { b[key] = x; pick.competences = []; draw(); })))];
+        el("div", { className: "pf2-skills-pick" }, ...list.map(x => chip(rn(x), b[key] === x, () => { b[key] = x; pick.competences = []; draw(); })))];
       const v = pick.voulu, kept = [v.style, ...v.competences, ...v.autres].filter(Boolean);
       out.push(el("div", { className: "create-own" }, el("p", { className: "small", textContent: t("create.own_help") }), say, el("div", { className: "row" }, ask, note), name, sum,
-        ...(kept.length ? [el("p", { className: "small own-wishes", textContent: t("create.own_wish_kept", { list: kept.join(", ") }) })] : []),
+        ...(kept.length ? [el("p", { className: "small own-wishes", textContent: t("create.own_wish_kept", { list: rnAll(kept) }) })] : []),
         ...pickN(t("create.own_abilities"), Object.values(ABIL_NAME), b.caracteristiques, 3),
         ...one(t("create.own_feat"), originFeats(), "don"),
         ...pickN(t("create.own_skills"), SKILLS, b.competences, 2),
@@ -306,13 +308,13 @@ const dndCreate = (() => {
           control = sel;
         }
         const main = primary().includes(k) ? " ★" : "";
-        return el("div", { className: "create-ab" }, el("span", { textContent: ABIL_NAME[k] + main }), control,
+        return el("div", { className: "create-ab" }, el("span", { textContent: rn(ABIL_NAME[k]) + main }), control,
           el("small", { className: "muted", textContent: f[k] !== b[k] ? `+${f[k] - b[k]}` : "" }), el("b", { textContent: `${f[k]} (${signed(mod(f[k]))})` }));
       });
       const bonus = el("div", { className: "pf2-boosts" }, el("b", { textContent: t("create.background_bonus", { bg: rn(pick.historique?.nom || "") }) }),
         chip("+2 / +1", pick.bonus.mode === "2-1", () => { pick.bonus.mode = "2-1"; draw(); }), chip("+1 / +1 / +1", pick.bonus.mode === "1-1-1", () => { pick.bonus.mode = "1-1-1"; draw(); }));
-      const which = pick.bonus.mode === "2-1" ? [el("div", { className: "pf2-boosts" }, el("b", { textContent: "+2" }), ...bg.map(k => chip(ABIL_NAME[k], pick.bonus.plus2 === k, () => { pick.bonus.plus2 = k; if (pick.bonus.plus1 === k) pick.bonus.plus1 = null; draw(); }))),
-        el("div", { className: "pf2-boosts" }, el("b", { textContent: "+1" }), ...bg.map(k => chip(ABIL_NAME[k], pick.bonus.plus1 === k, () => { pick.bonus.plus1 = k; draw(); }, pick.bonus.plus2 === k)))] : [];
+      const which = pick.bonus.mode === "2-1" ? [el("div", { className: "pf2-boosts" }, el("b", { textContent: "+2" }), ...bg.map(k => chip(rn(ABIL_NAME[k]), pick.bonus.plus2 === k, () => { pick.bonus.plus2 = k; if (pick.bonus.plus1 === k) pick.bonus.plus1 = null; draw(); }))),
+        el("div", { className: "pf2-boosts" }, el("b", { textContent: "+1" }), ...bg.map(k => chip(rn(ABIL_NAME[k]), pick.bonus.plus1 === k, () => { pick.bonus.plus1 = k; draw(); }, pick.bonus.plus2 === k)))] : [];
       return [method, ...(pick.methode === "achat" ? [el("p", { className: "small", textContent: t("create.points_left", { n: pb.budget - spent(), budget: pb.budget }) })] : []),
         el("div", { className: "create-abs" }, ...rows), bonus, ...which,
         el("p", { className: "muted small", textContent: t("create.ability_rule", { max: data.max_level1 }) })];
@@ -341,7 +343,7 @@ const dndCreate = (() => {
       if (later) lines.push(`Style de combat (choix dit pour le niveau ${styleLevel()}) : ${pick.voulu.style}`);          // sheet data, in French as the rest; the level-up offers it first
       if (spellbook() && pick.sorts.length) lines.push(t("create.sheet_prepared", { list: pick.sorts.join(", ") }));
       if (pick.historique.custom) lines.push(t("create.sheet_own_background", { bg: pick.historique.nom, text: pick.historique.resume || "", abilities: pick.historique.caracteristiques.join(", "), feat: pick.historique.don, skills: pick.historique.competences.join(", ") }));
-      lines.push(t("create.sheet_background", { bg: pick.historique.nom, how: pick.bonus.mode === "1-1-1" ? bgAbil().map(a => `+1 ${ABIL_NAME[a]}`).join(", ") : `+2 ${ABIL_NAME[pick.bonus.plus2]}, +1 ${ABIL_NAME[pick.bonus.plus1]}`, tool: pick.historique.outil || "" }));
+      lines.push(t("create.sheet_background", { bg: rn(pick.historique.nom), how: pick.bonus.mode === "1-1-1" ? bgAbil().map(a => `+1 ${rn(ABIL_NAME[a])}`).join(", ") : `+2 ${rn(ABIL_NAME[pick.bonus.plus2])}, +1 ${rn(ABIL_NAME[pick.bonus.plus1])}`, tool: rn(pick.historique.outil || "") }));
       box.value = [box.value, ...lines].filter(Boolean).join(NLc);
       const kit = (cls().equipement || {})[pick.equipClasse] || {};
       for (const n of kit.objets || []) { const it = catalog.find(i => i.nom === n); if (it) addItem(it); }

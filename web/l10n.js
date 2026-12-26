@@ -60,7 +60,7 @@ data-l10n-title / -placeholder / -aria-label for the attributes; they are filled
   function english(text) {
     if (text == null || text === "") return text;
     const exact = window.L10N_RULES?.names?.[text] ?? window.L10N_RULES?.data?.[text];
-    return exact ?? dataIndex().get(fold(text)) ?? text;
+    return exact ?? window.L10N_CREATION?.[text] ?? dataIndex().get(fold(text)) ?? text;
   }
   // canon(text): a message of an English table in the French words the effects and the log parser read (names of spells,
   // weapons, items back to their French identifiers, and the few sentence shapes they look for); a French table's text as it is
@@ -111,5 +111,5 @@ data-l10n-title / -placeholder / -aria-label for the attributes; they are filled
   // the table of the language, before the rest of the page runs (a script written while the page is being read runs in order)
   if (tableLang !== lang) document.write(`<script src="/l10n/${tableLang}.js"><\/script><script>window.L10N_PROTO = window.L10N_TABLE;<\/script>`);
   document.write(`<script src="/l10n/${lang}.js"><\/script>`);
-  if (lang !== "fr" || tableLang !== "fr") document.write(`<script src="/static/l10n/rules_en.js"><\/script>`);
+  if (lang !== "fr" || tableLang !== "fr") document.write(`<script src="/static/l10n/rules_en.js"><\/script><script src="/static/l10n/creation_en.js"><\/script>`);
 })();

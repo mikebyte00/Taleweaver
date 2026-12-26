@@ -70,6 +70,7 @@ FAST = {
     "bench/nobody_seated_test.py": [],
     "bench/creation_data_test.py": [],
     "bench/creation_srd_test.py": [],
+    "bench/creation_en_test.py": [],          # every text of the guided creation has its English (web/l10n/creation_en.js)
     "bench/scribe_terms_test.py": [],
     "bench/contracts_log_test.py": [],
     "bench/levels_test.py": [],          # every class × subclass 1 to 20 through web/levels.js and Table.attacks_allowed, both rules modes (DND-gxd)
