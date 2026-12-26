@@ -1,6 +1,6 @@
 {
-  "name": "Maître du Jeu",
-  "short_name": "MJ",
+  "name": "Taleweaver",
+  "short_name": "Taleweaver",
   "description": "La table de jeu de rôle avec un maître du jeu à la voix.",
   "start_url": "/",
   "scope": "/",
