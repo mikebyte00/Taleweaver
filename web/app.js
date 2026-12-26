@@ -1573,7 +1573,7 @@ function renderState() {
     sky.setAttribute("aria-label", moment ? MOMENTS[moment][0] : "");
     $("#scene").classList.toggle("timed", !!moment);
   }
-  $("#backdrop-title").textContent = started ? (state.scene || t("start.game_begins")) : t("board.the_table");
+  $("#backdrop-title").textContent = started ? (state.scene || t("start.game_begins")) : t("page.index.la_table");
   board.render();
 
   renderOrder();

@@ -1,4 +1,7 @@
-# halxp-voice-gamemaster
+# Taleweaver
+
+> A modified version of [halxp-voice-gamemaster](https://github.com/HAL-XP/halxp-voice-gamemaster) by HAL-XP, changed since
+> December 2026. Not run or endorsed by the original project; its demo, discussions and releases are linked below.
 
 **A voiced AI game master for tabletop RPG nights.** A language model (Claude) runs the game and **speaks** it: narration, a voice
 for every character met, music, ambience and sound effects. A shared screen shows the **tactical map** with 3D figurines; each player
