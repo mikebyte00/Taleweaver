@@ -21,6 +21,8 @@ in `web/l10n/data_en.json` and `web/l10n/rules_en.json`.
      `DND_ANTHROPIC_API_KEY=...`, and `"engine": "anthropic-api"` in `data/config.json`.
    Never print a key, never put one anywhere else than `.credentials`.
 3. Voices: free Edge voices work with no key. For ElevenLabs voices add `ELEVENLABS_API_KEY=...` to `.credentials`.
+   For Kokoro (free English voices on the PC's processor; needs ffmpeg): `pip install kokoro-onnx`, put `kokoro-v1.0.onnx` and `voices-v1.0.bin`
+   (github.com/thewh1teagle/kokoro-onnx, release `model-files-v1.0`) in `runtime/kokoro/`, restart, choose it in Settings → Voices.
 4. Whisper (players speaking) downloads its model on first use; an NVIDIA GPU with CUDA makes it fast, a CPU works slowly.
 5. Language: `"language": "fr"` or `"en"` in `data/config.json` (the GM, the voices, speech recognition and the adventures follow
    it; each player can also pick the screens' language in Settings).

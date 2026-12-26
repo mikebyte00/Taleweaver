@@ -1,6 +1,7 @@
 """Speech for the table: one voice per speaker, cached by content hash.
 
-Engines: "eleven" (ElevenLabs, paid, fastest), "edge" (Edge TTS, free cloud). The voice table lives in
+Engines: "eleven" (ElevenLabs, paid, fastest), "edge" (Edge TTS, free cloud), "kokoro" (Kokoro, free, on this
+machine's processor; English only, its model in runtime/kokoro/). The voice table lives in
 data/voices.json so a voice can be changed without touching code.
 """
 import asyncio
@@ -10,6 +11,8 @@ import subprocess
 import json
 import os
 import re
+import threading
+from importlib.util import find_spec
 from pathlib import Path
 
 import httpx
@@ -42,12 +45,17 @@ def load_voices(lang: str = "fr", choices: dict | None = None) -> dict:
     return apply_choices(voices, choices, lang) if choices else voices
 
 
-ENGINES = ("edge", "eleven")
+ENGINES = ("edge", "eleven", "kokoro")
+KOKORO = ROOT / "runtime" / "kokoro"          # kokoro-v1.0.onnx and voices-v1.0.bin (github.com/thewh1teagle/kokoro-onnx, model-files-v1.0)
+
+
+def kokoro_ready() -> bool:
+    return (KOKORO / "kokoro-v1.0.onnx").exists() and (KOKORO / "voices-v1.0.bin").exists() and bool(find_spec("kokoro_onnx") and shutil.which("ffmpeg"))
 
 
 def apply_choices(voices: dict, choices: dict, lang: str) -> dict:
     """The table's choices from Settings → Voices (the table's voix_choix.json):
-    {"engine": "edge" | "eleven", "<lang>": {"<engine>": {"speakers": {role: pool voice name}, "off": [pool voice names],
+    {"engine": "edge" | "eleven" | "kokoro", "<lang>": {"<engine>": {"speakers": {role: pool voice name}, "off": [pool voice names],
     "desc": {pool voice name: the table's own description}}}}.
     The engine chosen (ElevenLabs still needs its key, engine_in_use); a named role (the narrator "MJ" first) given a voice of the pool,
     that voice then left out of the pool so no passing character shares it; the voices turned off left out of the pool (never all)."""
@@ -114,12 +122,14 @@ def setup(lang: str, choices: dict) -> dict:
              "child": bool(v.get("sur_demande")), "role": held.get(v["name"], ""), "default": traits(v), "description": str(desc.get(v["name"], ""))}
             for v in table["pool"] if v.get("name")]
     v3 = {"MJ": True, "pnj": True, **((choices or {}).get("v3") or {})}
-    return {"engine": engine, "wanted": wanted, "eleven_key": bool(credential("ELEVENLABS_API_KEY")), "lang": lang, "roles": roles, "pool": pool, "v3": v3}
+    return {"engine": engine, "wanted": wanted, "eleven_key": bool(credential("ELEVENLABS_API_KEY")), "kokoro": "kokoro" in raw and kokoro_ready(), "lang": lang, "roles": roles, "pool": pool, "v3": v3}
 
 
 def setup_voice(lang: str, engine: str, who: str) -> dict | None:
     """The voice a sample of the panel plays: a voice of the pool by its name, or the narrator's own ("MJ")."""
-    table = load_voices(lang)[engine]
+    table = load_voices(lang).get(engine)
+    if not table:          # Kokoro at a French table
+        return None
     hit = next((v for v in table["pool"] if v.get("name") == who), None)
     return hit or (table["speakers"].get("MJ") if who == "MJ" else None)
 
@@ -129,6 +139,8 @@ def engine_in_use(voices: dict) -> str:
     and every pick come from that engine's table, so a table without the key never gets a voice chosen in a list it cannot play
     (Reddit, 2 Dec: without the key, the voices fell back to a random Edge pick, an adult guard spoke with a little girl's voice)."""
     if voices["engine"] == "eleven" and not credential("ELEVENLABS_API_KEY"):
+        return "edge"
+    if voices["engine"] == "kokoro" and not ("kokoro" in voices and kokoro_ready()):
         return "edge"
     return voices["engine"]
 
@@ -196,6 +208,30 @@ async def _edge(text: str, voice: dict, out: Path) -> None:
     import edge_tts
     com = edge_tts.Communicate(text, voice["voice"], rate=voice.get("rate", "+0%"), pitch=voice.get("pitch", "+0Hz"))
     await com.save(str(out))
+
+
+_kokoro = None
+_kokoro_lock = threading.Lock()          # one line at a time: the phonemizer (espeak) is not thread-safe
+
+
+def _kokoro_model():
+    global _kokoro
+    if _kokoro is None:
+        import onnxruntime
+        from kokoro_onnx import Kokoro
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = max(1, (os.cpu_count() or 2) // 2)          # half the processor, the game keeps the rest
+        _kokoro = Kokoro.from_session(onnxruntime.InferenceSession(str(KOKORO / "kokoro-v1.0.onnx"), options, providers=["CPUExecutionProvider"]),
+                                      str(KOKORO / "voices-v1.0.bin"))
+    return _kokoro
+
+
+def _kokoro_say(text: str, voice: dict, out: Path) -> None:
+    with _kokoro_lock:
+        sound, rate = _kokoro_model().create(text, voice=voice["voice"], speed=1 + int(voice.get("rate", "+0%").rstrip("%")) / 100,
+                                             lang="en-gb" if voice["voice"].startswith("b") else "en-us")
+    subprocess.run([shutil.which("ffmpeg"), "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-", "-b:a", "128k", "-f", "mp3", str(out)],
+                   input=sound.astype("float32").tobytes(), check=True, timeout=60)
 
 
 # ElevenLabs takes only so many lines at once (Starter plan: 3); the rest were refused ("concurrent_limit_exceeded") and fell back to
@@ -304,14 +340,18 @@ async def synth(text: str, speaker: str = "MJ", voice: dict | None = None, chose
     try:
         if engine == "eleven":
             await _eleven(text, voice, tmp, model, lang, before)
+        elif engine == "kokoro":
+            await asyncio.to_thread(_kokoro_say, text, voice, tmp)
         else:
             await _edge(text, voice, tmp)
     except Exception as e:
         if engine == "edge":
             raise
-        # ElevenLabs out of reach: Edge says this line, kept under Edge's own name, so the next time it is ElevenLabs' again
-        print(f"[tts] ElevenLabs refused a line ({str(e)[:120]}): Edge for this one", flush=True)
-        fallback = voice_for(speaker, {**voices, "engine": "edge"})
+        # ElevenLabs or Kokoro failed: Edge says this line, kept under Edge's own name, so the next time it is the chosen engine's again
+        print(f"[tts] {engine} failed on a line ({str(e)[:120]}): Edge for this one", flush=True)
+        edge = voices["edge"]          # a passing character keeps a voice of the same gender
+        alike = [v for v in edge["pool"] if v.get("genre") == voice.get("genre") and not v.get("sur_demande")] or edge["pool"]
+        fallback = voice_for(speaker, {"engine": "edge", "edge": {**edge, "pool": alike}})
         plain = strip_tags(text)
         alt = CACHE / (hashlib.sha1(json.dumps(["edge", fallback["voice"], fallback.get("rate"), fallback.get("pitch"), plain],
                                                ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20] + ".mp3")
@@ -345,6 +385,8 @@ def candidates() -> list[dict]:
 
 async def warm_up() -> None:
     """Library voices take about 10 s on their first call: load every named voice before the game starts."""
+    if kokoro_ready():
+        await asyncio.to_thread(_kokoro_model)
     voices = load_voices()
     if engine_in_use(voices) != "eleven":
         return

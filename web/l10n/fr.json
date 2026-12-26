@@ -1209,6 +1209,8 @@
  "voices.engine": "Moteur de voix",
  "voices.edge": "Edge (gratuit)",
  "voices.edge_hint": "Voix de Microsoft, sans clé ni compte. Correctes, un peu lisses.",
+ "voices.kokoro": "Kokoro (gratuit, sur cet ordinateur)",
+ "voices.kokoro_hint": "Voix anglaises naturelles, faites sur l'ordinateur de la table. Edge prend le relais si une phrase échoue.",
  "voices.eleven": "ElevenLabs",
  "voices.eleven_hint": "Voix plus vivantes, payantes à l'usage (votre clé).",
  "voices.eleven_no_key": "Ajoutez ELEVENLABS_API_KEY dans le fichier .credentials de la table pour le choisir.",

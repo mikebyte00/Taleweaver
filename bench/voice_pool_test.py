@@ -6,7 +6,9 @@ with a little girl's voice, and "Hm" was spelt out as the letters H, M).
 - a child's voice is never drawn by chance, only given when the GM asks for it by name;
 - "Hm" reaches the voice as "Hmm"; words that contain "hm" are left alone.
 No network, no key, no model."""
+import asyncio
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -71,6 +73,38 @@ try:
     tts.credential = lambda name: "key" if name == "ELEVENLABS_API_KEY" else None
     check(tts.engine_in_use(tts.load_voices("en")) == "eleven", "with the key, the table speaks ElevenLabs")
     check(tts.engine_in_use(tts.load_voices("en", {"engine": "edge"})) == "edge", "with the key, the table may still choose the free voices")
+    # Kokoro, on this machine: chosen only where it is installed and speaks the table's language, else Edge
+    ready = tts.kokoro_ready
+    try:
+        for there, lang, want in ((True, "en", "kokoro"), (False, "en", "edge"), (True, "fr", "edge")):
+            tts.kokoro_ready = lambda there=there: there
+            check(tts.engine_in_use(tts.load_voices(lang, {"engine": "kokoro"})) == want, f"Kokoro chosen, installed {there}, {lang}: the table speaks {want}")
+        tts.kokoro_ready = lambda: True
+        table = tts.load_voices("en")["kokoro"]
+        every = [*table["speakers"].values(), *table["pool"]]
+        check(len({v["voice"] for v in every}) == len({v["name"] for v in every}) == len(every), "every Kokoro voice is used once, under its own name")
+        check(set(table["speakers"]) == set(tts.load_voices("en")["edge"]["speakers"]), "Kokoro voices the same named characters as Edge")
+
+        def broken(*_):
+            raise RuntimeError("no model")
+
+        said = []
+
+        async def edge(text, voice, out):
+            said.append(voice)
+            out.write_bytes(b"x")
+
+        kept = tts._kokoro_say, tts._edge, tts.CACHE, tts.level
+        with tempfile.TemporaryDirectory() as tmp:
+            tts._kokoro_say, tts._edge, tts.CACHE, tts.level = broken, edge, Path(tmp), lambda p: False
+            try:
+                for v in table["pool"]:
+                    asyncio.run(tts.synth(f"Halt, {v['name']}!", "Guard " + v["name"], chosen=v["name"], lang="en", choices={"engine": "kokoro"}))
+            finally:
+                tts._kokoro_say, tts._edge, tts.CACHE, tts.level = kept
+        check([v["genre"] for v in said] == [v["genre"] for v in table["pool"]], "Kokoro fails: Edge says the line, with a voice of the same gender")
+    finally:
+        tts.kokoro_ready = ready
 finally:
     tts.credential = real
 

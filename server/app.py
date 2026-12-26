@@ -5673,7 +5673,7 @@ async def voice_setup(request: Request):
 
 @app.post("/api/voice-setup")
 async def voice_setup_change(request: Request, body: dict):
-    """One change: {"engine": "edge" | "eleven"}, {"role": role, "voice": pool voice name or "" for the adventure's own},
+    """One change: {"engine": "edge" | "eleven" | "kokoro"}, {"role": role, "voice": pool voice name or "" for the adventure's own},
     {"voice": pool voice name, "on": bool}, or {"voice": pool voice name, "description": the table's words for it, "" for the
     platform's}. A game in progress hears it at once; the GM gets its new list of voices."""
     _music_may_change(request)
@@ -5687,6 +5687,8 @@ async def voice_setup_change(request: Request, body: dict):
             raise HTTPException(400, {"key": "engine", "text": "moteur inconnu"})
         if body["engine"] == "eleven" and not now["eleven_key"]:
             raise HTTPException(400, {"key": "no_key", "text": "ELEVENLABS_API_KEY absent de .credentials"})
+        if body["engine"] == "kokoro" and not now["kokoro"]:
+            raise HTTPException(400, {"key": "engine", "text": "Kokoro n'est pas installé, ou ne parle pas la langue de la table"})
         choices["engine"], tell_gm = body["engine"], True
     elif "role" in body:
         role, name = body["role"], str(body.get("voice") or "")
