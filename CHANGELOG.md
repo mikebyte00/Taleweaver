@@ -16,10 +16,16 @@ Built on 0.16.0 and the original project's changes up to 18 December 2026.
 - If a Kokoro or ElevenLabs line fails, Edge says it, now with a voice of the same gender.
 - It is a separate install (step 3 of the installation in `AGENTS.md`) and speaks English only; a French table keeps Edge or ElevenLabs.
 
+### The whole app in English
+- **Creating a character** is fully in English: species, lineages, backgrounds, class choices and languages.
+- So are the names of the 1192 things on the maps, the equipment, manoeuvres, resources and error messages. The game master
+  understands the English names too, and the fight buttons speak the table's language.
+
 ### Fixes
 - **Linux:** the install works again (PyAV stays below 17, which speech recognition needs), and `start_table.sh` can be run directly.
 - **Tablet:** the character sheet scrolls to its last line, above the browser's bars, and holding the talk button no longer opens the
   browser's menu.
+- **Distances:** darkvision is 18 m and the dragonborn's breath 4.5 m or 9 m, as in the SRD 5.2.1; they were too long.
 
 ## 0.16.0 — 17 December 2026
 
