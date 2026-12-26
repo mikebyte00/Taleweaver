@@ -10,6 +10,12 @@ Built on 0.16.0 and the original project's changes up to 18 December 2026.
 ### A new name
 - The fork is called **Taleweaver**: the page's title, the home page, the installed app and the README, which credits the original.
 
+### Free English voices made on your own computer
+- **Kokoro** is a third choice in Settings → Voices, next to Edge and ElevenLabs: 28 natural English voices, with no key, no account
+  and no cost. George, a warm British storyteller, is the narrator.
+- If a Kokoro or ElevenLabs line fails, Edge says it, now with a voice of the same gender.
+- It is a separate install (step 3 of the installation in `AGENTS.md`) and speaks English only; a French table keeps Edge or ElevenLabs.
+
 ### Fixes
 - **Linux:** the install works again (PyAV stays below 17, which speech recognition needs), and `start_table.sh` can be run directly.
 - **Tablet:** the character sheet scrolls to its last line, above the browser's bars, and holding the talk button no longer opens the
