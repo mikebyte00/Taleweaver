@@ -239,7 +239,7 @@
     <div class="sheet-head">
       <label class="field grow"><span data-l10n="page.index.nom_du_personnage">Nom du personnage</span> <input name="nom" required></label>
       <label class="field"><span data-l10n="page.index.joueur">Joueur</span> <input name="joueur"></label>
-      <label class="field" id="owner-row" hidden><span>Compte du joueur</span> <select id="sheet-owner"></select></label>
+      <label class="field" id="owner-row" hidden><span data-l10n="sheet.owner_account">Compte du joueur</span> <select id="sheet-owner"></select></label>
       <label class="field narrow"><span data-l10n="page.index.niveau">Niveau</span> <input name="niveau" type="number" min="1" max="20" value="1"></label>
     </div>
     <nav id="sheet-tabs" role="tablist" aria-label="Parties de la fiche" data-l10n-aria-label="page.index.parties_de_la_fiche">
@@ -254,7 +254,7 @@
     <fieldset>
       <legend data-l10n="page.index.portrait">Portrait</legend>
       <div class="portrait-now">
-        <img id="portrait-big" alt="Portrait choisi">
+        <img id="portrait-big" alt="Portrait choisi" data-l10n-alt="portrait.chosen">
         <figure id="fig-view" hidden><canvas aria-label="La figurine de ce portrait, telle qu'elle est posée sur la carte" data-l10n-aria-label="page.index.la_figurine_de_ce_portrait_telle_qu_elle"></canvas><figcaption data-l10n="page.index.sa_figurine">Sa figurine</figcaption></figure>
         <div class="portrait-ways">
           <button type="button" id="portrait-edit" aria-expanded="false" aria-controls="portraits" data-l10n="page.index.choisir_un_portrait">Choisir un portrait</button>
@@ -273,8 +273,8 @@
           <label class="field"><span data-l10n="page.index.a_quoi_ressemble_t_il">À quoi ressemble-t-il ?</span> <textarea id="studio-details" rows="2" maxlength="300" placeholder="Cheveux roux tressés, la quarantaine, une cicatrice sur la joue, cape bleue, une hache…" data-l10n-placeholder="page.index.cheveux_roux_tresses_la_quarantaine_une_"></textarea></label>
         </div>
         <div class="studio-out" hidden>
-          <img id="studio-face" alt="Portrait proposé">
-          <img id="studio-body" alt="Figurine proposée" hidden>
+          <img id="studio-face" alt="Portrait proposé" data-l10n-alt="portrait.offered">
+          <img id="studio-body" alt="Figurine proposée" data-l10n-alt="portrait.figure_offered" hidden>
         </div>
         <div id="studio-tries" class="studio-tries" role="radiogroup" aria-label="Les essais" data-l10n-aria-label="page.index.les_essais" hidden></div>
         <p id="studio-status" class="small" role="status"></p>

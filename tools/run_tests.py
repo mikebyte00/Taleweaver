@@ -71,6 +71,7 @@ FAST = {
     "bench/creation_data_test.py": [],
     "bench/creation_srd_test.py": [],
     "bench/creation_en_test.py": [],          # every text of the guided creation has its English (web/l10n/creation_en.js)
+    "bench/english_screens_test.py": [],          # the things of the maps, their gestures, the equipment lines, the server's answers: nothing left in French on an English screen
     "bench/scribe_terms_test.py": [],
     "bench/contracts_log_test.py": [],
     "bench/levels_test.py": [],          # every class × subclass 1 to 20 through web/levels.js and Table.attacks_allowed, both rules modes (DND-gxd)

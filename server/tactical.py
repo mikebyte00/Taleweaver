@@ -40,6 +40,10 @@ def _carried_light(sheet: dict) -> str:
     return "lanterne" if "lantern" in _key(gear) else "torche"
 
 
+# English names of the things of the maps, for a table that plays in English (shown by web/l10n.js, understood here)
+THINGS_EN = json.loads((Path(__file__).resolve().parent.parent / "data" / "things_en.json").read_text(encoding="utf-8"))["names"]
+
+
 def _key(text: str) -> str:
     text = unicodedata.normalize("NFD", str(text)).encode("ascii", "ignore").decode().lower()
     return " ".join(text.replace("-", " ").replace("_", " ").split())
@@ -192,6 +196,7 @@ class Board:
             if not isinstance(spec, dict) or not spec.get("nom"):
                 continue
             key = _key(spec["nom"])
+            key = key if key in self.objects else next((k for k, v in self.objects.items() if _key(THINGS_EN.get(v["nom"], "")) == key), key)          # an English table's GM may give the name its players see
             o = self.objects.get(key) or next((v for k, v in self.objects.items() if key in k or k in key), None)          # the GM may shorten a name
             if spec.get("retire"):
                 self.objects = {k: v for k, v in self.objects.items() if v is not o}
@@ -550,8 +555,8 @@ class Board:
         said = _key(text)
         out = []
         for o in self.objects.values():
-            name = _key(o.get("nom") or "")
-            if len(name) < 4 or name not in said or o.get("cache"):
+            names = [n for n in (_key(o.get("nom") or ""), _key(THINGS_EN.get(o.get("nom") or "", ""))) if len(n) >= 4]
+            if o.get("cache") or not any(n in said for n in names):
                 continue
             gap = max(max(o["x"] - me["x"], 0, me["x"] - (o["x"] + o["w"] - 1)), max(o["y"] - me["y"], 0, me["y"] - (o["y"] + o["h"] - 1)))
             if gap > 1:

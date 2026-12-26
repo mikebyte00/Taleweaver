@@ -10,6 +10,12 @@
    {"id": "autres", "fr": "Autres", "en": "Others"}
   ],
   "cats": {
+   "route": {"famille": "mystere",
+    "fr": {"nom": "Route, de jour", "quand": "Sur la route, de jour : marche tranquille, pas de voyageurs, cordes et flûte."},
+    "en": {"nom": "Road by day", "quand": "On the road by day: an easy walk, travellers' footsteps, strings and flute."}},
+   "route_nuit": {"famille": "mystere",
+    "fr": {"nom": "Route, la nuit", "quand": "Sur la route, la nuit au campement : feu de camp, calme, un peu de mystère."},
+    "en": {"nom": "Road by night", "quand": "On the road, camped for the night: campfire, calm, a little mystery."}},
    "combat": {"famille": "danger",
     "fr": {"nom": "Combat", "quand": "Dès qu'un combat ordinaire commence : brigands, bêtes, gardes."},
     "en": {"nom": "Combat", "quand": "As soon as an ordinary fight starts: bandits, beasts, guards."}},

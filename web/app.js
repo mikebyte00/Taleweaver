@@ -556,7 +556,7 @@ function rollCard(r, pc, tumble, card) {
   const nat = natural(r);
   card.className = "roll-card" + (pc ? " pc" : "") + (nat ? " " + nat : "");
   if (nat && !card._nat) { card._nat = true; flourish(nat, r); }
-  const thrower = r.qui && r.qui !== "La table" && r.qui !== "Table" ? portraitOf(String(r.qui)) : "";      // who threw it: the face of the character or of the creature
+  const thrower = r.qui && r.qui !== L10N.proto("proto.the_table") && r.qui !== "Table" ? portraitOf(String(r.qui)) : "";      // who threw it: the face of the character or of the creature
   card.innerHTML = (thrower ? `<img class="roll-face" alt="" src="${ART}${safe(thrower)}">` : "") + dieIcon(safe(r.de || "d20"), safe(r.resultat), pc ? "#4b9a7f" : "#c2553a") +
     `<div><small>${safe([r.qui, r.jet].filter(Boolean).join(", "))}</small><b>${safe(r.resultat)}${bonus ? ` ${bonus > 0 ? "+" : "−"} ${Math.abs(bonus)}` : ""}</b>` +
     (nat ? `<em class="nat-word">${nat === "nat20" ? (isAttack(r.jet) ? t("dice.crit") : t("dice.nat20")) : (isAttack(r.jet) ? t("dice.fail") : t("dice.nat1"))}</em>` : "") + `</div>` +
@@ -1120,7 +1120,7 @@ const board = {
     this.cancelAim();
     economy.spend(a.caster, economy.cost({ kind: "spell", detail: a.spell.detail || "" })); renderTray();
     if (a.spell.attaque) rollFor(a.sheet, L10N.proto("proto.i_cast", {spell: L10N.pn(a.spell.nom), target: onTarget(L10N.proto("proto.on"))}), a.sheet.sort_attaque || 0);
-    else say(`${a.caster} lance ${a.spell.nom}.`);
+    else say(L10N.proto("proto.casts", {name: a.caster, spell: L10N.pn(a.spell.nom), target: ""}));
   },
   effect(g, cell) {       // a spell's area, drawn over the map: every square it covers
     const moving = this.aiming?.moving;
@@ -1779,7 +1779,7 @@ function featureTwin(c, label, twin) {
   return twin === "desavantage" ? "" : "avantage";
 }
 function rollFor(c, label, bonus, sides = 20) {
-  const name = c ? c.nom : "La table", chosen = sides === 20 ? edge : "", twin = sides === 20 ? featureTwin(c, label, chosen) : "";
+  const name = c ? c.nom : L10N.proto("proto.the_table"), chosen = sides === 20 ? edge : "", twin = sides === 20 ? featureTwin(c, label, chosen) : "";
   if (chosen) { edge = ""; renderTray(); }
   const skill = c && sides === 20 && window.Levels ? (rollKind(label).match(/^competence:(.+)$/) || [])[1] : null, floor = skill ? Levels.skillFloor(c, skill) : 0;          // Reliable Talent
   const critAt = c && window.Levels ? Levels.critMin(c) : 20;          // Improved Critical: 19, Superior Critical: 18
@@ -1878,7 +1878,7 @@ function putOut(c, ask) {          // the dice of a request out on the map, kept
 /* A die of the tray pressed while the GM waits for a roll of that character: the roll asked for leaves, with its right dice. */
 function trayDie(c, n) {
   const ask = askedOf(c);
-  if (!ask) return rollFor(c, "Jet de d" + n, 0, n);
+  if (!ask) return rollFor(c, L10N.proto("proto.die_roll", { n }), 0, n);
   if ([...askOut.values()].some(w => askSpec(w.ask) === askSpec(ask))) return;          // its dice are already on the map, waiting for the hand
   putOut(c, ask);
 }
@@ -2130,27 +2130,26 @@ const economy = {
 /* The actions everybody has in a fight besides attacking and casting (2024 rules): one button each, under "Autres actions". */
 const shoveDC = c => 8 + ((c.modificateurs || {}).FOR || 0) + (c.maitrise || 2);          // an unarmed strike that shoves or grapples: the target saves against this
 const BASICS = [
-  { id: "bousculer", nom: t("fight.basic_shove"), coup: true, effet: t("fight.basic_shove_effect", {dist: L10N.len(1.5)}), dit: (t, c) => `Je bouscule ${t || "un ennemi au contact"} (attaque à mains nues, à la place d'une attaque de mon action Attaquer) : sauvegarde de Force ou de Dextérité, à son choix, contre ${shoveDC(c)}. S'il rate, je dis si je le pousse de 1,5 m ou si je le jette à terre.` },
-  { id: "empoigner", nom: t("fight.basic_grapple"), coup: true, effet: t("fight.basic_grapple_effect"), dit: (t, c) => `J'empoigne ${t || "un ennemi au contact"} (attaque à mains nues, à la place d'une attaque de mon action Attaquer) : sauvegarde de Force ou de Dextérité, à son choix, contre ${shoveDC(c)}. S'il rate, il est agrippé.` },
-  { id: "foncer", nom: t("fight.basic_dash"), effet: t("fight.basic_dash_effect"), ruse: true, dit: () => "Je fonce (action Foncer) : mon déplacement est doublé ce tour." },
-  { id: "desengager", nom: t("fight.basic_disengage"), effet: t("fight.basic_disengage_effect"), ruse: true, dit: () => "Je me désengage (action Se désengager) : mes déplacements de ce tour ne provoquent pas d'attaque d'opportunité." },
-  { id: "esquiver", nom: t("fight.basic_dodge"), effet: t("fight.basic_dodge_effect"), dit: () => "J'esquive (action Esquiver) : jusqu'à mon prochain tour, les attaques contre moi ont le désavantage et j'ai l'avantage aux sauvegardes de Dextérité." },
-  { id: "aider", nom: t("fight.basic_help"), effet: t("fight.basic_help_effect"), dit: t => `J'aide ${t || "un allié"} (action Aider).` },
-  { id: "cacher", nom: t("fight.basic_hide"), effet: t("fight.basic_hide_effect"), ruse: true, dit: () => "Je me cache (action Se cacher)." },
-  { id: "pret", nom: t("fight.basic_ready"), effet: t("fight.basic_ready_effect"), dit: () => "Je me tiens prêt (action Se tenir prêt). Je dis ce que j'attends et ce que je ferai alors." },
-  { id: "chercher", nom: t("fight.basic_search"), effet: t("fight.basic_search_effect"), dit: () => "Je cherche (action Chercher)." },
-  { id: "etudier", nom: t("fight.basic_study"), effet: t("fight.basic_study_effect"), dit: () => "J'étudie (action Étudier)." },
-  { id: "influencer", nom: t("fight.basic_influence"), effet: t("fight.basic_influence_effect"), dit: t => `J'essaie d'influencer ${t || "quelqu'un"} (action Influencer).` },
-  { id: "objet", nom: t("fight.basic_utilize"), effet: t("fight.basic_utilize_effect"), dit: () => "J'utilise un objet (action Utiliser un objet)." },
+  { id: "bousculer", nom: t("fight.basic_shove"), coup: true, effet: t("fight.basic_shove_effect", {dist: L10N.len(1.5)}), dit: (who, c) => L10N.proto("proto.basic.shove", { target: who || L10N.proto("proto.enemy_near"), dc: shoveDC(c), dist: L10N.len(1.5) }) },
+  { id: "empoigner", nom: t("fight.basic_grapple"), coup: true, effet: t("fight.basic_grapple_effect"), dit: (who, c) => L10N.proto("proto.basic.grapple", { target: who || L10N.proto("proto.enemy_near"), dc: shoveDC(c) }) },
+  { id: "foncer", nom: t("fight.basic_dash"), effet: t("fight.basic_dash_effect"), ruse: true, dit: () => L10N.proto("proto.basic.dash") },
+  { id: "desengager", nom: t("fight.basic_disengage"), effet: t("fight.basic_disengage_effect"), ruse: true, dit: () => L10N.proto("proto.basic.disengage") },
+  { id: "esquiver", nom: t("fight.basic_dodge"), effet: t("fight.basic_dodge_effect"), dit: () => L10N.proto("proto.basic.dodge") },
+  { id: "aider", nom: t("fight.basic_help"), effet: t("fight.basic_help_effect"), dit: who => L10N.proto("proto.basic.help", { target: who || L10N.proto("proto.an_ally") }) },
+  { id: "cacher", nom: t("fight.basic_hide"), effet: t("fight.basic_hide_effect"), ruse: true, dit: () => L10N.proto("proto.basic.hide") },
+  { id: "pret", nom: t("fight.basic_ready"), effet: t("fight.basic_ready_effect"), dit: () => L10N.proto("proto.basic.ready") },
+  { id: "chercher", nom: t("fight.basic_search"), effet: t("fight.basic_search_effect"), dit: () => L10N.proto("proto.basic.search") },
+  { id: "etudier", nom: t("fight.basic_study"), effet: t("fight.basic_study_effect"), dit: () => L10N.proto("proto.basic.study") },
+  { id: "influencer", nom: t("fight.basic_influence"), effet: t("fight.basic_influence_effect"), dit: who => L10N.proto("proto.basic.influence", { target: who || L10N.proto("proto.someone") }) },
+  { id: "objet", nom: t("fight.basic_utilize"), effet: t("fight.basic_utilize_effect"), dit: () => L10N.proto("proto.basic.utilize") },
   // not an action: a jump costs movement, one metre per metre jumped. Long jump: the Strength score in feet after a 3 m run-up, half
   // standing; high jump: 3 + the Strength modifier in feet (at least 0), half standing
-  { id: "sauter", mouvement: true, nom: t("fight.basic_jump"), effet: "", dit: (_t, c) => { const j = jumps(c); return `Je saute (saut en longueur : jusqu'à ${jumpM(j.long)} m avec 3 m d'élan, ${jumpM(j.long / 2)} m sans élan ; saut en hauteur : ${jumpM(j.high)} m avec élan, ${jumpM(j.high / 2)} m sans ; chaque mètre sauté coûte un mètre de déplacement). Je dis où.`; } },
+  { id: "sauter", mouvement: true, nom: t("fight.basic_jump"), effet: "", dit: (_who, c) => { const j = jumps(c); return L10N.proto("proto.basic.jump", { long: L10N.len(j.long), run: L10N.len(3), long2: L10N.len(j.long / 2), high: L10N.len(j.high), high2: L10N.len(j.high / 2) }); } },
 ];
 function jumps(c) {          // in metres (5 feet = 1.5 m)
   const score = Number((c.caracteristiques || {}).FOR) || 10 + 2 * (Number((c.modificateurs || {}).FOR) || 0), mod = Math.floor((score - 10) / 2);
   return { long: score * .3, high: Math.max(0, 3 + mod) * .3 };
 }
-const jumpM = m => (Math.round(m * 10) / 10).toLocaleString("fr-FR");
 function arcPath(a, b, high) {          // the arc of a jump in map squares, from the middle of one square to the middle of the other, as high as asked at its top
   const x0 = a[0] + .5, y0 = a[1] + .5, x1 = b[0] + .5, y1 = b[1] + .5;
   return `M${x0},${y0} Q${(x0 + x1) / 2},${(y0 + y1) / 2 - 2 * high} ${x1},${y1}`;
@@ -2199,10 +2198,11 @@ function useManeuver(c, m) {
   if (m.coup) economy.spend(c.nom, "action", { kind: "attack" }); else if (cost) economy.spend(c.nom, cost);
   who = c.nom; renderWho(); renderTray();
   const mod = Math.max((c.modificateurs || {}).FOR || 0, (c.modificateurs || {}).DEX || 0), plus = m.mod ? mod : m.half ? Math.floor((c.niveau || 1) / 2) : 0;
-  throwDice(c.nom, `Manœuvre, ${m.nom}`, [{ d: die }], v => ({
-    roll: { qui: c.nom, jet: `Manœuvre, ${m.nom}`, de: "d" + die, resultat: v[0], bonus: plus, total: v[0] + plus },
-    text: `J'utilise ma manœuvre ${m.nom}${onTarget(" sur ")} (${m.quand}) : le dé de supériorité fait ${v[0]}${plus ? `, ${signed(plus)}, total ${v[0] + plus}` : ""}. Effet : ${m.effet}.` +
-      (m.js ? ` Sauvegarde de ${m.js} de la cible contre ${supDC(c)}.` : "") + ` Il me reste ${supLeft.of(c)} dé${supLeft.of(c) > 1 ? "s" : ""} de supériorité.`,
+  const jet = L10N.proto("proto.maneuver", { name: L10N.pn(m.nom) });
+  throwDice(c.nom, jet, [{ d: die }], v => ({
+    roll: { qui: c.nom, jet, de: "d" + die, resultat: v[0], bonus: plus, total: v[0] + plus },
+    text: L10N.proto("proto.maneuver_used", { name: L10N.pn(m.nom), target: onTarget(L10N.proto("proto.on")), when: L10N.pn(m.quand), roll: v[0], extra: plus ? L10N.proto("proto.roll_extra", { bonus: signed(plus), total: v[0] + plus }) : "",
+      effect: L10N.pn(m.effet), save: m.js ? L10N.proto("proto.maneuver_save", { ability: L10N.pn(m.js), dc: supDC(c) }) : "", left: supLeft.of(c) }),
   }));
 }
 /* « Capacités » on the bar: everything the character has unlocked and can use, each one a button (maneuvers first for a Battle Master). */
@@ -2390,7 +2390,7 @@ function renderTray() {
   tray.replaceChildren(...[20, 12, 10, 8, 6, 4, 100].map(n => {
     const b = dieButton(n);
     b.onclick = () => trayDie(c, n);
-    return c && !askedOf(c) ? gateButton(b, c, "Jet de d" + n, [{ d: n }]) : b;          // a die nobody asked for: greyed, with why (DND-efo)
+    return c && !askedOf(c) ? gateButton(b, c, L10N.proto("proto.die_roll", { n }), [{ d: n }]) : b;          // a die nobody asked for: greyed, with why (DND-efo)
   }), mode, ...(c ? [wish] : []));
   // right side of the bar: what matters in a fight, the target and the end of the turn
   const parts = [], turn = shownTurn(), mineNow = turn && device.mine().find(x => fold(x.nom) === fold(turn));
@@ -3227,8 +3227,8 @@ function renderSheet() {
     })()] : []),
     el("div", { className: "abils" }, ...ABILITIES.map(([k, label]) => {
       const b = el("button", { type: "button", title: t("sheet.ability_test", {ability: rn(label)}) }, el("small", { textContent: rn(k) }), el("b", { textContent: signed(m[k] || 0) }));
-      b.onclick = () => rollFor(c, `Test de ${label}`, m[k] || 0);
-      return gateButton(b, c, `Test de ${label}`, [{ d: 20 }], true);          // not asked: it tells the GM « Je voudrais tenter un test de Force »
+      b.onclick = () => rollFor(c, L10N.proto("proto.ability_check", { ability: L10N.pn(label) }), m[k] || 0);
+      return gateButton(b, c, L10N.proto("proto.ability_check", { ability: L10N.pn(label) }), [{ d: 20 }], true);          // not asked: it tells the GM « Je voudrais tenter un test de Force »
     })),
     gateButton(act(t("sheet.initiative"), "", signed(c.initiative || 0), () => rollFor(c, "Initiative", c.initiative || 0), "speed"), c, "Initiative", [{ d: 20 }]),
     ...(state.started && !PROJECTOR ? [(() => { const b = el("button", { type: "button", className: "try-wish", textContent: t("dice.try_button"), title: t("dice.try_title") });
@@ -3808,7 +3808,7 @@ const story = {
       const r = await fetch("/api/histoire", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fiche: this.sheet(), messages: this.talk }) });
       if (!r.ok) throw new Error("erreur " + r.status);
       const a = await r.json();
-      this.talk.push({ qui: "assistant", texte: a.dire || "Voici son histoire.", propositions: a.propositions || [], histoire: a.histoire || null });
+      this.talk.push({ qui: "assistant", texte: a.dire || rn("Voici son histoire."), propositions: a.propositions || [], histoire: a.histoire || null });
     } catch { this.failed = true; }
     this.busy = false; this.paint();
   },
@@ -3852,7 +3852,7 @@ const studio = {
   async call(path, method = "POST") {
     try {
       const r = await fetch("/api/studio" + path, { method, headers: { "Content-Type": "application/json" }, body: method === "POST" ? JSON.stringify(this.ask()) : undefined });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "erreur " + r.status);
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
       this.job = await r.json();
     } catch (e) { this.job = { ...(this.job || {}), etat: "erreur", erreur: String(e.message || e) }; }
     this.paint();
@@ -3909,11 +3909,14 @@ $("#studio-close").onclick = () => studio.show(false);
 function updateMods() {
   for (const [k] of ABILITIES) $("#mod_" + k).textContent = signed(mod($(`[name=car_${k}]`).value || 10));
 }
+/* A field that shows a name of the rules in this screen's language and gives back the French the sheet keeps, unless the player typed over it. */
+const putFr = (input, fr) => { input.dataset.fr = fr || ""; input.value = rn(fr) || ""; return input; };
+const getFr = input => input.value.trim() === (rn(input.dataset.fr) || "") ? input.dataset.fr || "" : input.value.trim();
 function attackRow(a = {}) {
   const row = el("div", { className: "attack" },
-    el("input", { placeholder: t("sheet.sword_example"), value: a.nom || "", ariaLabel: t("sheet.attack_name") }),
+    putFr(el("input", { placeholder: t("sheet.sword_example"), ariaLabel: t("sheet.attack_name") }), a.nom),
     el("input", { placeholder: t("sheet.bonus_example"), value: a.bonus || "", ariaLabel: t("sheet.attack_bonus") }),
-    el("input", { placeholder: t("sheet.damage_example"), value: a.degats || "", ariaLabel: t("sheet.damage") }),
+    putFr(el("input", { placeholder: t("sheet.damage_example"), ariaLabel: t("sheet.damage") }), a.degats),
     el("button", { type: "button", textContent: t("misc.remove"), onclick: () => row.remove() }));
   return row;
 }
@@ -4014,7 +4017,7 @@ function addItem(i) {
     if (i.ca !== undefined) it.ca = i.ca;
     if (i.dex) it.dex = i.dex;
     $("#items").append(itemRow(it));
-    if (i.genre === "arme" && !$$("#attacks .attack").some(r => fold($("input", r).value) === fold(i.nom))) $("#attacks").append(attackRow(weaponAttack(i)));
+    if (i.genre === "arme" && !$$("#attacks .attack").some(r => fold(getFr($("input", r))) === fold(i.nom))) $("#attacks").append(attackRow(weaponAttack(i)));
   }
   calc(true);
   $("#item-search").value = ""; searchItems("");
@@ -4384,7 +4387,7 @@ function computed() {
 }
 function weaponRows() {      // attack lines that carry the name of a weapon of the list: their bonus and damage follow the abilities
   return $$("#attacks .attack").map(row => {
-    const [name, bonus, dmg] = $$("input", row), item = fold(name.value.trim()) === fold(UNARMED.nom) ? UNARMED : catalog.find(i => i.genre === "arme" && fold(i.nom) === fold(name.value.trim()));
+    const [name, bonus, dmg] = $$("input", row), said = fold(getFr(name)), item = said === fold(UNARMED.nom) ? UNARMED : catalog.find(i => i.genre === "arme" && fold(i.nom) === said);
     return item ? { row, bonus, dmg, want: weaponAttack(item) } : null;
   }).filter(Boolean);
 }
@@ -4399,8 +4402,8 @@ function calc(loading) {
   }
   const rows = weaponRows();
   for (const r of rows) {
-    const auto = r.row.dataset.auto, mine = r.bonus.value.trim() + "|" + r.dmg.value.trim(), want = r.want.bonus + "|" + r.want.degats;
-    if (!loading && (auto === mine || mine === "|")) { r.bonus.value = r.want.bonus; r.dmg.value = r.want.degats; }
+    const auto = r.row.dataset.auto, mine = r.bonus.value.trim() + "|" + getFr(r.dmg), want = r.want.bonus + "|" + r.want.degats;
+    if (!loading && (auto === mine || mine === "|")) { r.bonus.value = r.want.bonus; putFr(r.dmg, r.want.degats); }
     else if (mine !== want) gaps.push([r, r.want]);
     r.row.dataset.auto = want;
   }
@@ -4411,13 +4414,13 @@ function calc(loading) {
   if (!editFree && gaps.length && !calc.busy) { calc.busy = true; try { applyCalc(); } finally { calc.busy = false; } return; }      // nothing to accept by hand: the sheet follows the rules
   $("span", hint).textContent = t("sheet.according_to_rest_of_sheet") + gaps.map(([k, v]) => typeof k === "string"
     ? `${CALC_LABEL[k]} ${k === "initiative" ? signed(v) : k === "vitesse" ? L10N.len(v) : v}`
-    : `${$("input", k.row).value.trim()} ${v.bonus} (${v.degats})`).join(", ") + ".";
+    : `${$("input", k.row).value.trim()} ${v.bonus} (${rn(v.degats)})`).join(", ") + ".";
 }
 function applyCalc() {
   const f = $("#sheet-form");
   for (const [k, v] of $("#calc-hint").gaps || []) {
     if (typeof k === "string") f.elements[k].value = v;
-    else { k.bonus.value = v.bonus; k.dmg.value = v.degats; }
+    else { k.bonus.value = v.bonus; putFr(k.dmg, v.degats); }
   }
   calc(true);
 }
@@ -4448,7 +4451,7 @@ function quickSheet({ nom, joueur, classe, espece, niveau }) {
   applyClass();
   const box = f.elements.capacites;
   for (const n of q.dons || []) { $("#feat-pick").value = n; addFeat(); }
-  box.value = [box.value, `Historique ${q.historique} : +2 et +1 aux deux premières caractéristiques, déjà comptés`].filter(Boolean).join(NL);
+  box.value = [box.value, t("sheet.quick_background", { bg: rn(q.historique) })].filter(Boolean).join(NL);
   for (const n of q.objets) { const it = catalog.find(i => i.nom === n); if (it) addItem(it); }
   const level = Number(niveau) || 1;
   for (const n of q.sorts) { const s = grimoire.find(x => x.nom === n); if (s && (s.niveau === 0 || classFacts()?.slots || level >= 1)) addSpell(s); }
@@ -4544,7 +4547,7 @@ function applyClass() {
     const mine = sheetLines().filter(l => !managedLine(l));
     f.elements.capacites.value = [...facts.lines, ...mine].join(NL);
   }
-  if (window.Levels?.martialDie(formChar()) && !$$("#attacks .attack").some(r => fold($("input", r).value) === fold(UNARMED.nom)))
+  if (window.Levels?.martialDie(formChar()) && !$$("#attacks .attack").some(r => fold(getFr($("input", r))) === fold(UNARMED.nom)))
     $("#attacks").append(attackRow(weaponAttack(UNARMED)));          // Martial Arts: the Monk's Unarmed Strike, its die and Dexterity (DND-gxd)
   if (facts.slots) for (let n = 1; n <= 9; n++) f.elements["slot_" + n].value = facts.slots[n] || 0;
   armorHint();
@@ -5292,7 +5295,7 @@ function gearFacts(c, i) {      // what a player weighs before taking a piece: i
     out.push([t("fight.hit_bonus"), signed(hit) + (fit === false ? t("inventory.not_proficient_suffix") : ""), hit]);
     if (k.proprietes) out.push([t("inventory.fact_properties"), rn(k.proprietes)]);
     if (k.botte) out.push([t("inventory.fact_mastery"), rn(k.botte)]);
-    if (k.cat) out.push([t("inventory.fact_type"), rn(k.cat.replace(/^Arme /, "").replace(/^./, x => x.toUpperCase()))]);
+    if (k.cat) out.push([t("inventory.fact_type"), rn(k.cat).replace(/^Arme /, "").replace(/^./, x => x.toUpperCase())]);
   } else if (g.genre === "armure" || g.genre === "bouclier") {
     out.push([t("inventory.fact_ac"), g.genre === "bouclier" ? `+${g.ca ?? 2}` : "" + g.ca + (g.dex === "oui" ? " + " + t("inventory.plus_dex") : g.dex === "max2" ? " + " + t("inventory.plus_dex_capped") : "")]);
     if (k.cat) out.push([t("inventory.fact_type"), rn(k.cat)]);
@@ -5390,7 +5393,7 @@ function bagSection(c) {
   parts.push(...shown.map(i => itemLine(c, i)));
   if (selling.length) {
     const sell = el("button", { type: "button", className: "bag-sell", textContent: t("inventory.offer_to_sell", {count: selling.length}), title: t("inventory.offer_to_sell_title") });
-    sell.onclick = () => { who = c.nom; renderWho(); say(`Je voudrais vendre : ${selling.map(i => i.qte > 1 ? `${i.nom} × ${i.qte}` : i.nom).join(", ")}.`); };
+    sell.onclick = () => { who = c.nom; renderWho(); say(L10N.proto("proto.sell", { list: selling.map(i => L10N.pn(i.nom) + (i.qte > 1 ? ` × ${i.qte}` : "")).join(", ") })); };
     parts.push(sell);
   }
   return parts;
@@ -5466,7 +5469,7 @@ function homebrewDetail(i) {
 function renderHomebrew() {
   const mine = [...catalog, ...grimoire].filter(i => i.maison);
   $("#homebrew-list").replaceChildren(...mine.map(i => el("li", {},
-    el("span", {}, el("strong", { textContent: i.nom }), el("small", { textContent: [i.genre === "sort" ? t("homebrew.spell_label") : "", i.detail].filter(Boolean).join(", ") })),
+    el("span", {}, el("strong", { textContent: i.nom }), el("small", { textContent: [i.genre === "sort" ? t("homebrew.spell_label") : "", rn(i.detail)].filter(Boolean).join(", ") })),
     el("button", { type: "button", textContent: t("sheet.delete"), onclick: async () => {
       if (!confirm(t("homebrew.delete_confirm", {name: i.nom}))) return;
       await fetch("/api/equipment/custom/" + encodeURIComponent(i.nom), { method: "DELETE" });
@@ -5486,7 +5489,7 @@ function fixedChoice(sel) {
   Object.defineProperty(sel, "value", { configurable: true, get() { return SELECT_VALUE.get.call(this); }, set(v) {
     v = String(v ?? "");
     for (const o of [...this.options]) if (o.classList.contains("kept") && o.value !== v) o.remove();
-    if (v && ![...this.options].some(o => o.value === v)) this.append(el("option", { value: v, textContent: v, className: "kept" }));
+    if (v && ![...this.options].some(o => o.value === v)) this.append(el("option", { value: v, textContent: rn(v), className: "kept" }));
     SELECT_VALUE.set.call(this, v);
   } });
 }
@@ -5568,7 +5571,7 @@ function readSheet() {
   for (const b of $$("#skills button")) if (Number(b.dataset.level)) c.competences[b.dataset.skill] = Number(b.dataset.level);
   for (let n = 1; n <= 9; n++) if (num("slot_" + n)) c.emplacements[n] = num("slot_" + n);
   for (const row of $$("#attacks .attack")) {
-    const [nom, bonus, degats] = $$("input", row).map(i => i.value.trim());
+    const [nom, bonus, degats] = $$("input", row).map(getFr);
     if (nom) c.attaques.push({ nom, bonus, degats });
   }
   c.sorts_connus = $$("#spells .spell").map(r => r.spell);
@@ -5606,7 +5609,7 @@ function rulesStep(ask = new URLSearchParams(location.search).get("regles") === 
   $("#rules-chip").hidden = !now || PROJECTOR;
   $("#rules-cards").replaceChildren(...systems.map(x => {
     const b = el("button", { type: "button", className: "rules-card" + (x.id === device.systeme ? " on" : ""), disabled: !x.jouable },
-      el("b", { textContent: x.nom }), el("small", { textContent: x.jouable ? t("rules.playable") : t("rules.soon") }));
+      el("b", { textContent: rn(x.nom) }), el("small", { textContent: x.jouable ? t("rules.playable") : t("rules.soon") }));
     b.dataset.id = x.id;
     b.onclick = () => chooseRules(x.id);
     return b;
@@ -5756,7 +5759,7 @@ myMenu.partWays = async function (c) {
   const r = await fetch("/api/monde/partir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: c.id }) });
   const body = await r.json().catch(() => ({}));
   $("#my-menu").close();
-  if (!r.ok) return window.world?.notice({ type: "erreur", text: body.detail?.text || body.detail || t("world.failed") });
+  if (!r.ok) return window.world?.notice({ type: "erreur", text: rn(body.detail?.text || body.detail) || t("world.failed") });
   window.world?.untick([c.nom]);
   if (body.url) location.assign(`${body.url}?avec=${encodeURIComponent(c.id)}&lancer=monde-ouvert`);
   else window.world?.notice({ type: "parti", nom: c.nom, table: null });
@@ -5773,7 +5776,7 @@ function ownerShow(c) {
   if (!row || !sel) return;
   row.hidden = !(accountsUI.members.length && c?.id);
   if (row.hidden) return;
-  sel.replaceChildren(el("option", { value: "", textContent: "— personne —" }), ...accountsUI.members.map(m => el("option", { value: String(m.id), textContent: m.nom })));
+  sel.replaceChildren(el("option", { value: "", textContent: t("sheet.owner_none") }), ...accountsUI.members.map(m => el("option", { value: String(m.id), textContent: m.nom })));
   sel.value = c.compte ? String(c.compte) : "";
 }
 async function bringCharacter() {
@@ -5794,7 +5797,7 @@ async function bringCharacter() {
           b.querySelector("small").textContent = t("bring.arrived", {niveau: body.ecart.niveau, plus: body.ecart.de_plus, table: body.ecart.table});
           b.disabled = true; await loadCharacters(); return;
         }
-        if (r.ok) { d.close(); await loadCharacters(); } else b.querySelector("small").textContent = " " + (body.detail || t("bring.failed"));
+        if (r.ok) { d.close(); await loadCharacters(); } else b.querySelector("small").textContent = " " + (rn(body.detail) || t("bring.failed"));
       };
       return b;
     }), close);
@@ -5963,7 +5966,7 @@ const worldPick = {
   },
   show(g) {
     const box = $("#world-pick");
-    box.replaceChildren(...g.mondes.map(w => el("option", { value: w.id, textContent: w.tables.length ? t("world.option_tables", {name: w.nom, tables: w.tables.join(", ")}) : w.nom })),
+    box.replaceChildren(...g.mondes.map(w => el("option", { value: w.id, textContent: w.tables.length ? t("world.option_tables", {name: rn(w.nom), tables: w.tables.join(", ")}) : rn(w.nom) })),
       ...(g.may_change ? [el("option", { value: "+", textContent: t("world.new") })] : []));
     box.value = g.monde;
     box.disabled = !g.may_change;
@@ -6144,7 +6147,7 @@ async function init() {
   $("#end-game").onclick = $("#end-top").onclick = () => {
     const camp = state.campagne;
     if (!camp) {
-      $("#save-name").value = "Partie du " + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+      $("#save-name").value = t("save.default_name", { date: new Date().toLocaleDateString(L10N.lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long" }) });
       $("#settings").hidden = true;
       return $("#save-game").showModal();
     }
@@ -6290,7 +6293,7 @@ async function init() {
     if (genre === "sort") Object.assign(item, { niveau: v("niveau") || 0, zone_forme: v("zone_forme"), zone_taille: v("zone_taille") });
     item.detail = homebrewDetail(item); delete item.note;
     const r = await fetch("/api/equipment/custom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
-    if (!r.ok) { $("#homebrew-status").textContent = t("homebrew.save_failed") + ((await r.json()).detail || t("homebrew.try_again")); return; }
+    if (!r.ok) { $("#homebrew-status").textContent = t("homebrew.save_failed") + (rn((await r.json()).detail) || t("homebrew.try_again")); return; }
     await loadCatalog();
     hf.reset(); hf.dataset.genre = hf.elements.genre.value = genre;
     $("#homebrew-status").textContent = t("homebrew.added_to_list", {name: item.nom});

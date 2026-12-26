@@ -37,7 +37,7 @@ data-l10n-title / -placeholder / -aria-label for the attributes; they are filled
   function apply(root = document) {          // a key the table does not hold keeps the French written in the page
     const has = k => table()[k] != null;
     for (const e of root.querySelectorAll("[data-l10n]")) if (has(e.dataset.l10n)) e.textContent = t(e.dataset.l10n);
-    for (const attr of ["title", "placeholder", "aria-label"]) {
+    for (const attr of ["title", "placeholder", "aria-label", "alt"]) {
       const data = "data-l10n-" + attr;
       for (const e of root.querySelectorAll(`[${data}]`)) if (has(e.getAttribute(data))) e.setAttribute(attr, t(e.getAttribute(data)));
     }
@@ -50,6 +50,7 @@ data-l10n-title / -placeholder / -aria-label for the attributes; they are filled
     if (index) return index;
     index = new Map();
     const r = window.L10N_RULES;
+    for (const part of [window.L10N_THINGS, window.L10N_CREATION]) for (const [k, v] of Object.entries(part || {})) index.set(fold(k), v);
     if (r) {
       for (const [k, v] of Object.entries(r.spells || {})) index.set(fold(k), v.name);
       for (const [k, v] of Object.entries(r.data || {})) index.set(fold(k), v);
@@ -59,8 +60,32 @@ data-l10n-title / -placeholder / -aria-label for the attributes; they are filled
   }
   function english(text) {
     if (text == null || text === "") return text;
-    const exact = window.L10N_RULES?.names?.[text] ?? window.L10N_RULES?.data?.[text];
-    return exact ?? window.L10N_CREATION?.[text] ?? dataIndex().get(fold(text)) ?? text;
+    return known(text) ?? compose(text) ?? text;
+  }
+  const known = text => window.L10N_RULES?.names?.[text] ?? window.L10N_RULES?.data?.[text] ?? window.L10N_CREATION?.[text] ?? window.L10N_THINGS?.[text] ?? dataIndex().get(fold(text));
+  // a line made of short pieces ("1d6+2 perforant, finesse, lancer (6/18 m) ; botte : Ouverture"): each piece in English, or the text as it is
+  const PIECES = [
+    [/^([\dd+\- ]*\d) (\D+)$/, (m, n, x) => known(x) && `${n} ${known(x).toLowerCase()}`],
+    [/^botte : (.+)$/, (m, x) => known(x) && `mastery: ${known(x)}`],
+    [/^lancer \((\S+)\/(\S+) m\)$/, (m, a, b) => `thrown (${span(a, b)})`],
+    [/^munitions \((\S+)\/(\S+) m, (.+)\)$/, (m, a, b, x) => known(x) && `ammunition (${span(a, b)}, ${known(x)})`],
+    [/^polyvalente \((.+)\)$/, (m, d) => `versatile (${d})`],
+    [/^CA ([+\d]+)( \+ Dex)?( \(2 au plus\))?$/, (m, n, dex, two) => `AC ${n}${dex ? " + Dex" : ""}${two ? " (max 2)" : ""}`],
+    [/^Force (\d+) requise$/, (m, n) => `Strength ${n} required`],
+    [/^par (\d+)$/, (m, n) => `per ${n}`],
+    [/^niveau (\d+)$/, (m, n) => `level ${n}`],
+    [/^choix dit pour le niveau (\d+)$/, (m, n) => `chosen for level ${n}`],
+    [/^(sphère|cône|ligne|cube) de (\S+) m$/, (m, x, n) => `${len(metres(n))} ${{ sphère: "sphere", cône: "cone", ligne: "line", cube: "cube" }[x]}`],
+  ];
+  const metres = x => Number(x.replace(",", "."));
+  const span = (a, b) => `${num(metres(a))}/${len(metres(b))}`;
+  function compose(text) {
+    text = String(text);
+    if (!/[\d,;:]/.test(text) || text.length > 200) return null;
+    const one = x => known(x) ?? PIECES.reduce((got, [re, say]) => got || (re.test(x) ? x.replace(re, (...m) => say(...m) || "") : ""), "");
+    const line = part => { const out = part.split(/, (?![^(]*\))/).map(one); return out.every(Boolean) ? out.join(", ") : null; };
+    const parts = text.split(" ; "), said = parts.map(p => known(p) ?? line(p));          // the player's own note after a semicolon stays as written
+    return said.some(Boolean) ? said.map((x, i) => x ?? parts[i]).join("; ") : null;
   }
   // canon(text): a message of an English table in the French words the effects and the log parser read (names of spells,
   // weapons, items back to their French identifiers, and the few sentence shapes they look for); a French table's text as it is

@@ -21,7 +21,7 @@
     x0 = Math.max(0, Math.min(1 - w, x0)); y0 = Math.max(0, Math.min(1 - h, y0));
     return { x: x0, y: y0, w, h };
   };
-  const days = n => `${String(n).replace(".", ",")} jour${n > 1 ? "s" : ""}`;
+  const days = n => tn("world.days", n, { n: Number(n).toLocaleString(L10N.lang) });
   /* The quickest way, in days, on the roads the party knows (the server finds the same one when the party sets out). */
   const way = (d, from, to) => {
     const best = { [from]: 0 }, prev = {}, left = new Set([from]);
@@ -141,8 +141,8 @@
         card.append(html("h3", "", picked.nom), html("p", "muted", KINDS[picked.genre] || KINDS.lieu));
         const ends = d.routes.map(r => { const a = r.trace[0], b = r.trace[r.trace.length - 1], near = q => Math.hypot(q[0] - picked.x, q[1] - picked.y) < 1e-6;
           const other = near(a) ? b : near(b) ? a : null, to = other && d.lieux.find(p => Math.hypot(p.x - other[0], p.y - other[1]) < 1e-6);
-          return to ? `${to.nom} : ${days(r.jours)}${r.genre === "mer" ? " par la mer" : r.genre === "sentier" ? " par le sentier" : ""}` : null; }).filter(Boolean);
-        if (ends.length) { const ul = html("ul"); for (const e of ends) ul.append(html("li", "", e)); card.append(html("p", "", "D'ici :"), ul); }
+          return to ? `${to.nom} : ${days(r.jours)}${r.genre === "mer" ? t("world.by_sea") : r.genre === "sentier" ? t("world.by_path") : ""}` : null; }).filter(Boolean);
+        if (ends.length) { const ul = html("ul"); for (const e of ends) ul.append(html("li", "", e)); card.append(html("p", "", t("world.from_here")), ul); }
         else card.append(html("p", "muted", t("world.no_known_roads")));
         const here = d.groupe?.lieu;
         if (here && here !== picked.id) {          // touch a place, then set out: no need to say it aloud (Alex, 14 Dec 2026)
@@ -213,7 +213,7 @@
             if (!confirm(t("world.split_up_confirm"))) return;
             s.disabled = true;
             const r = await this.api("/api/monde/separer", {});
-            if (!r.ok) { s.disabled = false; this.notice({ type: "erreur", text: (await r.json().catch(() => ({}))).detail?.text || t("world.failed") }); }
+            if (!r.ok) { s.disabled = false; this.notice({ type: "erreur", text: rn((await r.json().catch(() => ({}))).detail?.text) || t("world.failed") }); }
           };
           box.append(s);
         }
@@ -228,7 +228,7 @@
       if (b) b.disabled = true;
       const r = await this.api("/api/monde/partir", { id: c.id });
       const body = await r.json().catch(() => ({}));
-      if (!r.ok) { if (b) b.disabled = false; return this.notice({ type: "erreur", text: body.detail?.text || body.detail || t("world.failed") }); }
+      if (!r.ok) { if (b) b.disabled = false; return this.notice({ type: "erreur", text: rn(body.detail?.text || body.detail) || t("world.failed") }); }
       this.untick([c.nom]);
       this.notice({ type: "parti", nom: c.nom, table: body.url ? body : null });
     },
@@ -260,7 +260,7 @@
             go.disabled = true;
             const r = await this.api("/api/characters/amener", { id: c.id });
             const body = await r.json().catch(() => ({}));
-            this.notice(r.ok ? { type: "info", text: t("world.brought", { name: c.nom }) } : { type: "erreur", text: body.detail || t("world.failed") });
+            this.notice(r.ok ? { type: "info", text: t("world.brought", { name: c.nom }) } : { type: "erreur", text: rn(body.detail) || t("world.failed") });
             if (r.ok && typeof loadCharacters === "function") loadCharacters();
             this.roster(box);
           };
@@ -294,7 +294,7 @@
           const c = (typeof characters !== "undefined" ? characters : []).find(x => x.nom === name || x.id === id);
           const r = await this.api("/api/monde/partir", { id: c?.id || id });
           const body = await r.json().catch(() => ({}));
-          if (r.ok && body.url) location.href = body.url; else { b.disabled = false; line(body.detail?.text || body.detail || t("world.failed")); }
+          if (r.ok && body.url) location.href = body.url; else { b.disabled = false; line(rn(body.detail?.text || body.detail) || t("world.failed")); }
         };
         dlg.append(b);
       };
