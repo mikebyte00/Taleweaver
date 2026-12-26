@@ -1,6 +1,19 @@
 # What's new
 
-Newest first. Each entry is also a release on GitHub (Releases, on the right of the repository page).
+Newest first. "Taleweaver" entries are this fork's own changes; the numbered ones are releases of the original project,
+[halxp-voice-gamemaster](https://github.com/HAL-XP/halxp-voice-gamemaster/releases).
+
+## Taleweaver — unreleased
+
+Built on 0.16.0 and the original project's changes up to 18 December 2026.
+
+### A new name
+- The fork is called **Taleweaver**: the page's title, the home page, the installed app and the README, which credits the original.
+
+### Fixes
+- **Linux:** the install works again (PyAV stays below 17, which speech recognition needs), and `start_table.sh` can be run directly.
+- **Tablet:** the character sheet scrolls to its last line, above the browser's bars, and holding the talk button no longer opens the
+  browser's menu.
 
 ## 0.16.0 — 17 December 2026
 
