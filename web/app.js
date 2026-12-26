@@ -6164,6 +6164,7 @@ async function init() {
   const m = $("#mic");
   m.onpointerdown = e => { e.preventDefault(); m.setPointerCapture(e.pointerId); micStart(); };
   m.onpointerup = m.onpointercancel = micStop;
+  m.oncontextmenu = e => e.preventDefault();          // a finger held on it is someone talking, not a request for the browser's menu
   document.addEventListener("keydown", e => {
     if (e.code === "Space" && !e.repeat && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName) && $("#view-sheets").hidden) { e.preventDefault(); micStart(); }
   });
