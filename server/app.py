@@ -43,7 +43,7 @@ try:          # rules systems the family plays at home that the public copy leav
 except ImportError:
     OWN_SYSTEMS = {}
 tables.OWN_SYSTEMS = set(OWN_SYSTEMS)
-from .tactical import Board, _key as token_key
+from .tactical import THINGS_EN, Board, _key as token_key
 from .world import World
 from .meta import Meta
 from .spend import Ledger
@@ -3762,7 +3762,8 @@ async def l10n_table(lang: str):
     texts = json.loads((WEB / "l10n" / "fr.json").read_text(encoding="utf-8"))
     if lang != "fr" and (WEB / "l10n" / f"{lang}.json").exists():
         texts.update({k: v for k, v in json.loads((WEB / "l10n" / f"{lang}.json").read_text(encoding="utf-8")).items() if v not in (None, "")})
-    return Response("window.L10N_TABLE = " + json.dumps(texts, ensure_ascii=False) + ";\n", media_type="text/javascript; charset=utf-8",
+    things = "" if lang == "fr" else "window.L10N_THINGS = " + json.dumps(THINGS_EN, ensure_ascii=False) + ";\n"          # the things of the maps
+    return Response(things + "window.L10N_TABLE = " + json.dumps(texts, ensure_ascii=False) + ";\n", media_type="text/javascript; charset=utf-8",
                     headers={"Cache-Control": "no-cache"})
 
 
