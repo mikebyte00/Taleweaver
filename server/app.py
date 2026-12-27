@@ -4971,7 +4971,7 @@ async def story_help(ask: dict):
     talk = [m for m in ask.get("messages") or [] if isinstance(m, dict) and m.get("texte")][-20:]
     said = "\n".join(f"{'Assistant' if m.get('qui') == 'assistant' else 'Joueur'} : {str(m['texte'])[:1200]}" for m in talk)
     cfg = table.config()
-    answer = await brain_ask((ROOT / "prompts" / "histoire.md").read_text(encoding="utf-8"),
+    answer = await brain_ask((ROOT / "prompts" / ("histoire_en.md" if table.lang == "en" else "histoire.md")).read_text(encoding="utf-8"),
                              f"La fiche du personnage :\n{facts or '- (presque vide)'}\n\nLa conversation jusqu'ici :\n{said or '(rien encore : pose ta première question)'}\n\nRéponds par l'objet JSON.",
                              model=cfg.get("assistant", "sonnet"), timeout=90)
     m = re.search(r"\{.*\}", answer or "", re.S)
@@ -5016,6 +5016,9 @@ async def own_background(ask: dict):
               '"style_de_combat" (un style de combat qu\'il nomme' + (f", parmi : {', '.join(fighting)}" if fighting else "") + ', sinon null), '
               '"competences_classe" (les compétences qu\'il veut en plus, parmi les compétences possibles, sinon []), '
               '"autres" (tout autre choix dit, en phrases courtes : un don, un sort, une arme préférée..., sinon []).')
+    if table.lang == "en":          # what the player reads is in English; the names from the lists stay the table's own
+        prompt += (' The player reads and writes English: write "nom", "resume" (second person, "You...") and "autres" in English. '
+                   "Every other value stays exactly as the lists above write it, in French.")
     cfg = table.config()
     answer = await brain_ask(prompt, f"Classe du personnage : {str(ask.get('classe') or '?')[:40]}. Son passé : {texte}", model=cfg.get("assistant", "sonnet"), timeout=60)
     m = re.search(r"\{.*\}", answer or "", re.S)
