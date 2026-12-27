@@ -20,6 +20,9 @@ Built on 0.16.0 and the original project's changes up to 18 December 2026.
 - **Creating a character** is fully in English: species, lineages, backgrounds, class choices and languages.
 - So are the names of the 1192 things on the maps, the equipment, manoeuvres, resources and error messages. The game master
   understands the English names too, and the fight buttons speak the table's language.
+- **The session journal** (the summary on the start screen and in the saved games) is written in the table's language. Summaries
+  already saved keep the language they were written in.
+- **The assistants** that help write a character's story or a background of one's own answer in the table's language.
 
 ### Fixes
 - **Linux:** the install works again (PyAV stays below 17, which speech recognition needs), and `start_table.sh` can be run directly.

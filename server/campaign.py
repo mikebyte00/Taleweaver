@@ -11,7 +11,12 @@ from pathlib import Path
 
 from .brain import ask
 
-PROMPT = Path(__file__).resolve().parent.parent / "prompts" / "campaign_summary.md"
+PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+PROMPT = {"fr": PROMPTS / "campaign_summary.md", "en": PROMPTS / "campaign_summary_en.md"}          # the journal is shown to the players: the table's language
+WORDS = {"fr": {"gm": "MJ", "player": "Joueur", "cut": "(… milieu de séance coupé …)", "ask": "Transcription de la séance :", "untitled": "Séance non résumée",
+                "failed": "Le résumé automatique a échoué. Fin de la séance telle qu'elle a été dite : "},
+         "en": {"gm": "GM", "player": "Player", "cut": "(… middle of the session cut …)", "ask": "Transcript of the session:", "untitled": "Session not summarised",
+                "failed": "The automatic summary failed. The end of the session, as it was said: "}}
 MAX_TRANSCRIPT = 120_000        # characters sent to the archivist; a long session keeps its beginning and its end
 
 
@@ -20,9 +25,9 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:40] or "campagne"
 
 
-def transcript(log: Path) -> str:
+def transcript(log: Path, lang: str = "fr") -> str:
     """What was said during a session, from its log: one line per speaker turn."""
-    lines = []
+    words, lines = WORDS[lang], []
     try:
         rows = log.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -33,13 +38,13 @@ def transcript(log: Path) -> str:
         except ValueError:
             continue
         if m.get("type") == "say":
-            lines.append(f"{m.get('speaker', 'MJ')} : {m.get('text', '')}")
+            lines.append(f"{m.get('speaker', words['gm'])} : {m.get('text', '')}")
         elif m.get("type") == "player":
-            lines.append(f"[{m.get('who') or 'Joueur'}] {m.get('text', '')}")
+            lines.append(f"[{m.get('who') or words['player']}] {m.get('text', '')}")
     text = "\n".join(lines)
     if len(text) > MAX_TRANSCRIPT:
         half = MAX_TRANSCRIPT // 2
-        text = text[:half] + "\n(… milieu de séance coupé …)\n" + text[-half:]
+        text = text[:half] + f"\n{words['cut']}\n" + text[-half:]
     return text
 
 
@@ -106,15 +111,15 @@ class Campaigns:
         c["en_cours"] = str(log)
         self.save(c)
 
-    async def close(self, c: dict, end_state: dict | None = None, model: str = "sonnet") -> dict | None:
-        """Summarise the session in progress into the journal. Returns the new entry, or None when nothing was played."""
+    async def close(self, c: dict, end_state: dict | None = None, model: str = "sonnet", lang: str = "fr") -> dict | None:
+        """Summarise the session in progress into the journal, in the table's language. Returns the new entry, or None when nothing was played."""
         log = Path(c["en_cours"]) if c.get("en_cours") else None
-        text = transcript(log) if log else ""
+        text = transcript(log, lang) if log else ""
         entry = None
         if len(text) > 400:                                    # a session of a few words is not worth a journal entry
-            memory = parse_memory(await ask(PROMPT.read_text(encoding="utf-8"), "Transcription de la séance :\n\n" + text, model))
+            memory = parse_memory(await ask(PROMPT[lang].read_text(encoding="utf-8"), WORDS[lang]["ask"] + "\n\n" + text, model))
             if memory is None:                                 # never lose a session: keep the end of it as it was said
-                memory = {"titre": "Séance non résumée", "resume": "Le résumé automatique a échoué. Fin de la séance telle qu'elle a été dite : " + text[-2500:]}
+                memory = {"titre": WORDS[lang]["untitled"], "resume": WORDS[lang]["failed"] + text[-2500:]}
             stamp = dt.datetime.fromtimestamp(log.stat().st_mtime) if log and log.exists() else dt.datetime.now()
             entry = {"date": stamp.strftime("%Y-%m-%d %H:%M"), "memoire": memory, "etat_fin": end_state or {}}
             c["seances"].append(entry)
