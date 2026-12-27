@@ -493,7 +493,7 @@ class Table:
                 self.campaigns.save(self.campaign)
             if self.campaign.get("en_cours"):          # the last session stopped without being closed: write its journal entry first
                 await self.send({"type": "closing", "key": "server.journal_unclosed", "text": "La dernière séance n'avait pas été clôturée : le maître du jeu écrit son journal."}, log=False)
-                await self.campaigns.close(self.campaign, model=cfg.get("archivist", "sonnet"))
+                await self.campaigns.close(self.campaign, model=cfg.get("archivist", "sonnet"), lang=self.lang)
         self.systeme = adventure_system(adventure_id)
         if self.pf2:          # Pathfinder's creatures; no D&D magic items in its prompt
             self.bestiary = pf2_bestiary.Bestiary(DATA / "pf2" / "creatures.json", self.lang)
@@ -2744,7 +2744,7 @@ class Table:
                 pass
             cfg = self.config()
             try:
-                await self.campaigns.close(campaign, end, model=cfg.get("archivist", "sonnet"))
+                await self.campaigns.close(campaign, end, model=cfg.get("archivist", "sonnet"), lang=self.lang)
             except Exception as exc:                   # the session stays marked as open: it is summarised next time
                 await self.send({"type": "error", "key": "server.journal_failed", "params": {"why": type(exc).__name__}, "text": f"Le journal n'a pas pu être écrit ({type(exc).__name__}). Il le sera à la prochaine ouverture de la campagne."})
         await self.reset()

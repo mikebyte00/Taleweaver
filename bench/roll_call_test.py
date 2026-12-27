@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp:
     import asyncio
     kept = {}
 
-    async def close(campaign, end, model=""):
+    async def close(campaign, end, model="", lang="fr"):
         kept.update(end)
     t.campaigns.close = close
     t.party = lambda: [{"nom": "Roland", "niveau": 2}, {"nom": "Corvin", "niveau": 2}, {"nom": "Katell", "niveau": 2}]
