@@ -25,6 +25,7 @@ Built on 0.16.0 and the original project's changes up to 18 December 2026.
 - **The assistants** that help write a character's story or a background of one's own answer in the table's language.
 
 ### Fixes
+- **Portraits:** creating one without a fal.ai key, or with a key fal.ai refuses, now says so and what to do, instead of "401: Unauthorized".
 - **Linux:** the install works again (PyAV stays below 17, which speech recognition needs), and `start_table.sh` can be run directly.
 - **Tablet:** the character sheet scrolls to its last line, above the browser's bars, and holding the talk button no longer opens the
   browser's menu.

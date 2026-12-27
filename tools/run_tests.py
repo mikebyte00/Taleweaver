@@ -75,6 +75,7 @@ FAST = {
     "bench/journal_language_test.py": [],          # the journal written at the end of a session is in the table's language
     "bench/assistants_language_test.py": [],          # the story and background assistants answer in the table's language
     "bench/scribe_terms_test.py": [],
+    "bench/studio_key_test.py": [],          # the portrait studio without a fal.ai key, or with a refused one: a clear message, and nothing sent without a key
     "bench/contracts_log_test.py": [],
     "bench/levels_test.py": [],          # every class × subclass 1 to 20 through web/levels.js and Table.attacks_allowed, both rules modes (DND-gxd)
     "bench/fighting_style_test.py": [],          # Fighting Styles: Archery's +2 kept in a ranged weapon's bonus, never twice; styles said aloud kept (DND-pu6)

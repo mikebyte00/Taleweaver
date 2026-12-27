@@ -484,6 +484,8 @@
  "sheet.figurine_ready_choose": "Figurine ready. The chosen one will go on the map; touch another to change it.",
  "sheet.figurine_ready_modify": "Figurine ready. To change it, modify the description and remake it.",
  "sheet.creation_failed": "Creation failed ({reason}). Try again.",
+ "sheet.portrait_no_key": "No portrait key is set. Creating pictures needs a fal.ai key: add the line FAL_KEY=your-key to the .credentials file in the app's folder, then try again. The ready-made portraits work without one.",
+ "sheet.portrait_key_refused": "fal.ai refused the portrait key. Check the FAL_KEY line in the .credentials file in the app's folder, then try again. The ready-made portraits work without one.",
  "sheet.modify_figurine_desc": "Say what should change (size, outfit, weapon, posture…), then remake the figurine. The portrait doesn't change, and the old figurine stays available.",
  "sheet.sword_example": "Longsword",
  "sheet.attack_name": "Attack name",
