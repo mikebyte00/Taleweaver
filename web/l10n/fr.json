@@ -511,6 +511,8 @@
  "sheet.figurine_ready_choose": "Figurine prête. Celle qui est choisie ira sur la carte ; touchez-en une autre pour y revenir.",
  "sheet.figurine_ready_modify": "Figurine prête. Pour la changer, modifiez la description et refaites-la.",
  "sheet.creation_failed": "La création a échoué ({reason}). Réessayez.",
+ "sheet.portrait_no_key": "Aucune clé pour les portraits. Créer des images demande une clé fal.ai : ajoutez la ligne FAL_KEY=votre-clé au fichier .credentials du dossier de l'application, puis réessayez. Les portraits déjà prêts marchent sans clé.",
+ "sheet.portrait_key_refused": "fal.ai a refusé la clé des portraits. Vérifiez la ligne FAL_KEY du fichier .credentials dans le dossier de l'application, puis réessayez. Les portraits déjà prêts marchent sans clé.",
  "sheet.modify_figurine_desc": "Dites ce qui doit changer (taille, tenue, arme, posture…), puis refaites la figurine. Le portrait ne change pas, et l'ancienne figurine reste au choix.",
  "sheet.sword_example": "Épée longue",
  "sheet.attack_name": "Nom de l'attaque",

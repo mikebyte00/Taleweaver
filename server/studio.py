@@ -2,7 +2,7 @@
 a few words of the player. Tries are drafts (web/art/brouillon) until one is kept; a kept portrait joins the gallery (pj_perso_*.jpg)
 and gets its figurine. Pictures come from fal.ai (FLUX, then TRELLIS); with DND_ART=off nothing leaves this PC and stand-ins are used,
 for the tests. Only the description of the character is sent out: never a name."""
-import base64, json, os, re, secrets, shutil, sys, threading, time, unicodedata, urllib.request
+import base64, json, os, re, secrets, shutil, sys, threading, time, unicodedata, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,12 +64,27 @@ def describe(species, cls, sex, details) -> dict:
     return {"face": f"A {who}, {face}", "body": f"a {who}, {body}", "h": tall_w if woman else tall_m}
 
 
+class KeyProblem(Exception):
+    """fal.ai cannot be used with the key as it is. `code` tells the screen which text to show: "no_key" or "key_refused"."""
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
 def _fal(model, body, timeout=300) -> dict:
     import gen_art
+    key = gen_art.cred("FAL_KEY")
+    if not key:
+        raise KeyProblem("no_key")
     req = urllib.request.Request(f"https://fal.run/{model}", data=json.dumps(body).encode(),
-                                 headers={"Authorization": f"Key {gen_art.cred('FAL_KEY')}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)
+                                 headers={"Authorization": f"Key {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            raise KeyProblem("key_refused") from e
+        raise
 
 
 def _picture(prompt, w, h, out: Path):
@@ -103,6 +118,8 @@ def _offline() -> bool:
 def _run(job, step):
     try:
         step()
+    except KeyProblem as e:
+        job.update(etat="erreur", erreur=e.code)
     except Exception as e:
         job.update(etat="erreur", erreur=f"{type(e).__name__}: {e}"[:200])
     if job.get("ferme"):

@@ -3889,7 +3889,8 @@ const studio = {
       pret: tries.length > 1 ? t("sheet.choose_or_change_portrait") : t("sheet.portrait_ready"),
       figurine: figs.length || this.from ? t("sheet.figurine_making") : t("sheet.figurine_from_portrait"),
       fini: figs.length > 1 ? t("sheet.figurine_ready_choose") : t("sheet.figurine_ready_modify"),
-      erreur: t("sheet.creation_failed", {reason: j.erreur || t("misc.unknown_reason")}),
+      erreur: j.erreur === "no_key" ? t("sheet.portrait_no_key") : j.erreur === "key_refused" ? t("sheet.portrait_key_refused")
+        : t("sheet.creation_failed", {reason: j.erreur || t("misc.unknown_reason")}),
     }[j.etat] || (this.from ? t("sheet.modify_figurine_desc") : "");
     if (j.portrait && !portraits.includes(j.portrait)) {              // the kept portrait joins the choice, chosen
       portraits.push(j.portrait); portraits.sort();

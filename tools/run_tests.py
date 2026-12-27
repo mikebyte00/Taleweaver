@@ -73,6 +73,7 @@ FAST = {
     "bench/creation_en_test.py": [],          # every text of the guided creation has its English (web/l10n/creation_en.js)
     "bench/english_screens_test.py": [],          # the things of the maps, their gestures, the equipment lines, the server's answers: nothing left in French on an English screen
     "bench/scribe_terms_test.py": [],
+    "bench/studio_key_test.py": [],          # the portrait studio without a fal.ai key, or with a refused one: a clear message, and nothing sent without a key
     "bench/contracts_log_test.py": [],
     "bench/levels_test.py": [],          # every class × subclass 1 to 20 through web/levels.js and Table.attacks_allowed, both rules modes (DND-gxd)
     "bench/fighting_style_test.py": [],          # Fighting Styles: Archery's +2 kept in a ranged weapon's bonus, never twice; styles said aloud kept (DND-pu6)
